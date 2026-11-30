@@ -1,0 +1,127 @@
+{
+  "id": "2416443-my-restaurant",
+  "name": "Dinie Caffe",
+  "location": "Mahallah Ali, Block C",
+  "openHours": "7:00 am - 10:00 pm",
+  "isOpen": true,
+  "image": "",
+  "menu": [
+    {
+      "id": "2416443-my-1",
+      "name": "Keropok Lekor",
+      "description": "Fried fish cracker sticks served with spicy sweet chili sauce",
+      "price": 4.0,
+      "category": "Snack",
+      "available": true,
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcEK9i8sehP6rbUSaYqCtwsfHeiL9-QuAi1NHq8ogYgA&s=10"
+    },
+    {
+      "id": "2416443-my-2",
+      "name": "Nasi Lemak Ikan",
+      "description": "Fragrant coconut rice served with fried fish, sambal, boiled egg, and cucumber",
+      "price": 7.5,
+      "category": "Rice",
+      "available": true,
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLpaERlTXVCPQ-vvpk7eeTtitMw6Bk6wfs4JNyTpS9Tlzu1G-nQ16frNAo&s=10"
+    },
+    {
+      "id": "2416443-my-3",
+      "name": "Nasi Dagang",
+      "description": "Steamed red rice in coconut milk served with spicy fish curry (Gulai Ikan Tongkol) and pickled vegetables",
+      "price": 9.5,
+      "category": "Rice",
+      "available": true,
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnZdNgKc2auyTCwvs8lNpYoGVhA5NzAWq3NmrpDbJrfw&s=10"
+    },
+    {
+      "id": "2416443-my-4",
+      "name": "Laksam Kelantan",
+      "description": "Flat rice noodle rolls served with rich creamy coconut fish gravy and fresh herbs",
+      "price": 6.0,
+      "category": "Noodles",
+      "image": "https://th.bing.com/th/id/OIP.GELvMZkKRKeJ6-8XfZuSfAHaE7?w=286&h=190&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-5",
+      "name": "Teh Tarik Ice",
+      "description": "Classic Malaysian iced pulled milk tea",
+      "price": 2.5,
+      "category": "Beverages",
+      "image": "https://th.bing.com/th/id/OIP.WBggkFOL7b2Q_E56uQnr8gHaFa?w=252&h=184&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-6",
+      "name": "Nasi Goreng Kampung",
+      "description": "Traditional village-style fried rice with anchovies, water spinach, and fried egg",
+      "price": 7.0,
+      "category": "Rice",
+      "image": "https://th.bing.com/th/id/OIP.fA1qxgGM0rgaLUvap3bLBAHaFj?w=250&h=187&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-7",
+      "name": "Mee Goreng Mamak",
+      "description": "Stir-fried yellow noodles with tofu, bean sprouts, eggs, and sweet-spicy sauce",
+      "price": 6.5,
+      "category": "Noodles",
+      "image": "https://th.bing.com/th/id/OIP.WzIsXQwdBKCcbhTAsb_jpwHaFa?w=240&h=180&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-8",
+      "name": "Mee Hoon Soup",
+      "description": "Clear chicken broth served with rice vermicelli noodles, chicken shreds, and fried shallots",
+      "price": 6.0,
+      "category": "Noodles",
+      "image": "https://th.bing.com/th/id/OIP.tAhDtZx3IEVy5apE4qDzDgHaE8?w=298&h=199&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-9",
+      "name": "Cucur Udang",
+      "description": "Crispy prawn fritters served with peanut dip",
+      "price": 4.5,
+      "category": "Snack",
+      "image": "https://th.bing.com/th/id/OIP.qAZLml3K3EpXGcX12A7Q7wHaHa?w=170&h=180&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-10",
+      "name": "Chicken Chop Krazy",
+      "description": "Deep-fried breaded chicken chop served with black pepper sauce, fries, and coleslaw",
+      "price": 13.5,
+      "category": "Western",
+      "image": "https://th.bing.com/th/id/OIP.FWeazDEFaRyC5ukP5f4irQHaEK?w=307&h=180&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-11",
+      "name": "Kuih Ketayap",
+      "description": "Pandan crepe filled with grated coconut and palm sugar (3 pieces)",
+      "price": 3.0,
+      "category": "Dessert",
+      "image": "https://th.bing.com/th/id/OIP.8TECZAWM58_q0WjwReLx9QHaE8?w=280&h=187&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-12",
+      "name": "Ais Kacang (ABC)",
+      "description": "Shaved ice topped with sweet corn, red beans, grass jelly, syrup, and condensed milk",
+      "price": 4.5,
+      "category": "Dessert",
+      "image": "https://th.bing.com/th/id/OIP.Eeawy4kqYQ4T8c_OlyjAQwHaE8?w=274&h=183&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    },
+    {
+      "id": "2416443-my-13",
+      "name": "Sirap Bandung Ice",
+      "description": "Chilled rose syrup drink mixed with condensed milk",
+      "price": 2.5,
+      "category": "Beverages",
+      "image": "https://th.bing.com/th/id/OIP.AR6OS8F3Nda2UHruazIR3AHaE7?w=285&h=190&c=7&r=0&o=7&pid=1.7&rm=3",
+      "available": true
+    }
+  ]
+}
