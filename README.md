@@ -8,7 +8,7 @@ Live: https://s2-group3.web.app
 | 2410509 | Member     | Restoran Maju             | Order Chat              |    feature-order-chat                   | src/features/order-chat               |
 | 2417219 | Member     | Pokpan's Kitchen          | Promotions | feature-promotions | src/features/promotions |
 | 2416443 | Member     | Dinie Caffe               | Ratings and Reviews | feature-ratings-2416443 | /src/features/ratings |
-| 2410687 | Member     | Mahallah Uthman Cafeteria | TBD                 | TBD                     | TBD                   |
+| 2410687 | Member     | Mahallah Uthman Cafeteria | Opening Hours and Sold Out | feature-opening | /src/features/opening |
 
 When you pick your feature, fill your row like this (no repeats in the group):
 `| 2419247 | Setup lead | Kafe Mahallah Zubair | Ratings | feature-ratings | src/features/ratings |`

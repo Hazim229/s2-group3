@@ -1,0 +1,81 @@
+{
+    "id": "2410687-kafe-uthman",
+    "name": "Mahallah Uthman Cafeteria",
+    "location": "Mahallah Uthman Ground Floor",
+    "openHours": "8:00 am - 10:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "2410687-my-1",
+        "name": "Nasi Ayam Penyet",
+        "price": 7,
+        "description": "Smashed fried chicken with sambal and rice",
+        "category": "Rice",
+        "available": true
+      },
+      {
+        "id": "2410687-my-2",
+        "name": "Chicken Wrap",
+        "price": 6,
+        "description": "Scissor-cut crispy chicken with fresh lettuces wrapped in a tortilla",
+        "category": "Sandwiches",
+        "available": true
+      },
+      {
+        "id": "2410687-my-3",
+        "name": "Iced Lemon Tea",
+        "price": 2.5,
+        "description": "Refreshing iced lemon tea",
+        "category": "Drinks",
+        "available": true
+      },
+      {
+        "id": "2410687-my-4",
+        "name": "Nasi Dadar Beredar",
+        "price": 4,
+        "description": "Fried egg with rice and sambal hijau",
+        "category": "Rice",
+        "available": true
+      },
+      {
+        "id": "2410687-my-5",
+        "name": "Teh Tarik",
+        "price": 2,
+        "description": "Traditional Malaysian pulled tea",
+        "category": "Drinks",
+        "available": true
+      },
+      {
+        "id": "2410687-my-6",
+        "name": "Ayam Gunting",
+        "price": 8,
+        "description": "Scissor-cut crispy chicken combined with the mouthwatering spices",
+        "category": "Snacks",
+        "available": true
+      },
+      {
+        "id": "2410687-my-7",
+        "name": "Mixed Chicken with Roti",
+        "price": 5,
+        "description": "Chicken mixed with potatoes and vegetables served with roti",
+        "category": "Roti/Snacks",
+        "available": true
+      },
+      {
+        "id": "2410687-my-8",
+        "name": "Malatang",
+        "price": 12,
+        "description": "Instant noodles with various vegetables and meat in a spicy broth",
+        "category": "Noodles",
+        "available": true
+      },
+      {
+        "id": "2410687-my-9",
+        "name": "Shawarma",
+        "price": 6,
+        "description": "Chickpea and meat wrap with garlic and spicy sauce",
+        "category": "Sandwiches",
+        "available": true
+      }
+    ]
+}
