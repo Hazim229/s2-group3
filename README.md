@@ -6,7 +6,7 @@ Live: https://s2-group3.web.app
 | ------- | ---------- | ------------------------- | ------------------- | ----------------------- | --------------------- |
 | 2419247 | Setup lead | Kafe Mahallah Zubair      | TBD                 | TBD                     | TBD                   |
 | 2410509 | Member     | Restoran Maju             | TBD                 | TBD                     | TBD                   |
-| 2417219 | Member     | Pokpan's Kitchen          | TBD                 | TBD                     | TBD                   |
+| 2417219 | Member     | Pokpan's Kitchen          | Promotions | feature-promotions | src/features/promotions |
 | 2416443 | Member     | Dinie Caffe               | Ratings and Reviews | feature-ratings-2416443 | /src/features/ratings |
 | 2410687 | Member     | Mahallah Uthman Cafeteria | TBD                 | TBD                     | TBD                   |
 
