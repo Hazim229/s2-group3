@@ -1,6 +1,6 @@
 # s2-group3 · Section 2 · Group 03
 
-Live: https://s2-group3.web.app
+
 
 | Matric  | Role       | Shop                      | Feature             | Branch                  | Folder                |
 | ------- | ---------- | ------------------------- | ------------------- | ----------------------- | --------------------- |
