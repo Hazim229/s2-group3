@@ -3,14 +3,14 @@ Live: https://s2-group3.web.app
 
 | Matric | Role | Shop | Feature | Branch | Folder |
 |---|---|---|---|---|---|
-| 2419247 | Setup lead | Kafe Mahallah Zubair | TBD | TBD | TBD |
+| 2419247 | Setup lead | Kafe Mahallah Zubair | Favourites | feature-favourites | src/features/favourites |
 | 2410509 | Member | Restoran Maju | TBD | TBD | TBD |
 | 2417219 | Member | Pokpan's Kitchen | TBD | TBD | TBD |
 | 2416443 | Member | Dinie Caffe | TBD | TBD | TBD |
 | 2410687 | Member | Mahallah Uthman Cafeteria | TBD | TBD | TBD |
 
 When you pick your feature, fill your row like this (no repeats in the group):
-`| 2419247 | Setup lead | Kafe Mahallah Zubair | Ratings | feature-ratings | src/features/ratings |`
+`| <matric> | Member | <your shop> | <Feature> | feature-<name> | src/features/<name> |`
 
 One CampusEats app with every member's shop, built together on GitHub and deployed on one
 Firebase project (Spark plan). Base app: Week 5 starter (BICS 3301).
