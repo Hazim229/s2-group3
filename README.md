@@ -1,13 +1,14 @@
 # s2-group3 · Section 2 · Group 03
+
 Live: https://s2-group3.web.app
 
-| Matric | Role | Shop | Feature | Branch | Folder |
-|---|---|---|---|---|---|
-| 2419247 | Setup lead | Kafe Mahallah Zubair | TBD | TBD | TBD |
-| 2410509 | Member | Restoran Maju | Order Chat | feature-order-chat  | src/features/order-chat |
-| 2417219 | Member | Pokpan's Kitchen | TBD | TBD | TBD |
-| 2416443 | Member | Dinie Caffe | TBD | TBD | TBD |
-| 2410687 | Member | Mahallah Uthman Cafeteria | TBD | TBD | TBD |
+| Matric  | Role       | Shop                      | Feature             | Branch                  | Folder                |
+| ------- | ---------- | ------------------------- | ------------------- | ----------------------- | --------------------- |
+| 2419247 | Setup lead | Kafe Mahallah Zubair      | TBD                 | TBD                     | TBD                   |
+| 2410509 | Member     | Restoran Maju             | Order Chat              |    feature-order-chat                   | src/features/order-chat               |
+| 2417219 | Member     | Pokpan's Kitchen          | TBD                 | TBD                     | TBD                   |
+| 2416443 | Member     | Dinie Caffe               | Ratings and Reviews | feature-ratings-2416443 | /src/features/ratings |
+| 2410687 | Member     | Mahallah Uthman Cafeteria | TBD                 | TBD                     | TBD                   |
 
 When you pick your feature, fill your row like this (no repeats in the group):
 `| 2419247 | Setup lead | Kafe Mahallah Zubair | Ratings | feature-ratings | src/features/ratings |`
@@ -44,7 +45,7 @@ Firebase project (Spark plan). Base app: Week 5 starter (BICS 3301).
 
 ## Releases
 
-| Tag | Due | Contents |
-|---|---|---|
+| Tag    | Due        | Contents                                                       |
+| ------ | ---------- | -------------------------------------------------------------- |
 | `v1.0` | Sun 13 Dec | All shops + every feature (screen, data, rule) on the live URL |
-| `v1.1` | Sun 27 Dec | Installable PWA, every feature works offline |
+| `v1.1` | Sun 27 Dec | Installable PWA, every feature works offline                   |
