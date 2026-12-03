@@ -6,7 +6,7 @@
   "isOpen": true,
   "menu": [
     {
-      "id": "2417219-1",
+      "id": "2417219-my-1",
       "name": "Nasi Kerabu Ayam Bakar",
       "description": "Blue rice served with grilled chicken, fresh herbs, sambal and budu.",
       "price": 10,
@@ -14,7 +14,7 @@
       "available": true
     },
     {
-      "id": "2417219-2",
+      "id": "2417219-my-2",
       "name": "Nasi Berlauk Gulai Ikan",
       "description": "White rice served with Kelantan-style fish curry.",
       "price": 7,
@@ -22,7 +22,7 @@
       "available": true
     },
     {
-      "id": "2417219-3",
+      "id": "2417219-my-3",
       "name": "Nasi Tumpang",
       "description": "Traditional layered rice wrapped in banana leaves with assorted fillings.",
       "price": 6,
@@ -30,7 +30,7 @@
       "available": true
     },
     {
-      "id": "2417219-4",
+      "id": "2417219-my-4",
       "name": "Laksam Kelantan",
       "description": "Soft rice noodle rolls served with creamy fish gravy and fresh vegetables.",
       "price": 7,
@@ -38,7 +38,7 @@
       "available": true
     },
     {
-      "id": "2417219-5",
+      "id": "2417219-my-5",
       "name": "Laksa Kelantan",
       "description": "Rice noodles served with rich coconut fish gravy and fresh herbs.",
       "price": 7,
@@ -46,7 +46,7 @@
       "available": true
     },
     {
-      "id": "2417219-6",
+      "id": "2417219-my-6",
       "name": "Solok Lada",
       "description": "Green chillies stuffed with seasoned fish and grated coconut.",
       "price": 4,
@@ -54,7 +54,7 @@
       "available": true
     },
     {
-      "id": "2417219-7",
+      "id": "2417219-my-7",
       "name": "Pulut Panggang",
       "description": "Grilled glutinous rice wrapped in banana leaves with spicy coconut filling.",
       "price": 3,
@@ -62,7 +62,7 @@
       "available": true
     },
     {
-      "id": "2417219-8",
+      "id": "2417219-my-8",
       "name": "Akok Kelantan",
       "description": "Traditional sweet dessert made with eggs, coconut milk and palm sugar.",
       "price": 3.5,
@@ -70,7 +70,7 @@
       "available": true
     },
     {
-      "id": "2417219-9",
+      "id": "2417219-my-9",
       "name": "Jala Mas",
       "description": "Traditional golden egg-thread dessert cooked in sugar syrup.",
       "price": 4,
@@ -78,7 +78,7 @@
       "available": true
     },
     {
-      "id": "2417219-10",
+      "id": "2417219-my-10",
       "name": "Nekbat",
       "description": "Traditional Kelantanese sponge dessert served in sweet syrup.",
       "price": 4,
