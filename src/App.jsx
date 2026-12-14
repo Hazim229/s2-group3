@@ -11,7 +11,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
-import FavouritesPage from './features/favourites/FavouritesPage.jsx' // Favourites ┬À 2419247
+import FavouritesPage from './features/favourites/FavouritesPage.jsx' // Favourites · 2419247
 import Promotions from './features/promotions/Promotions.jsx' // Promotions · 2417219
 
 function App() {
