@@ -1,10 +1,12 @@
 import { NavLink, useNavigate } from 'react-router'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useMyShops } from '../features/promotions/useMyShops.js' // Promotions · 2417219
 
 function Header() {
   const { count } = useCart()
   const { user, logout } = useAuth()
+  const { role } = useMyShops(user?.uid)
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -19,6 +21,9 @@ function Header() {
         <NavLink to="/" end>Vendors</NavLink>
         <NavLink to="/orders">My Orders</NavLink>
         {user && <NavLink to="/favourites">Favourites</NavLink>}
+        {user && role === 'vendor' && (
+          <NavLink to="/promotions">Promotions</NavLink>
+        )}
         <NavLink to="/cart" className="cart">
           Cart <span className="badge">{count}</span>
         </NavLink>
