@@ -1,0 +1,22 @@
+/* Feature: Favourites · 2419247 */
+.menu-card { position: relative; }
+.fav-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #c5cbd3;
+  background: #fff;
+  color: var(--green);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.fav-btn:hover { border-color: var(--green); }
+.fav-btn.is-saved { background: var(--green-light); border-color: var(--green); }
+.fav-btn:disabled { opacity: 0.6; cursor: wait; }
+.fav-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.fav-row > div { flex: 1; min-width: 0; }
+.fav-row .btn-outline { width: auto; flex-shrink: 0; margin-top: 0; padding: 0.45rem 1.1rem; }
