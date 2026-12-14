@@ -19,4 +19,5 @@
 .fav-btn:disabled { opacity: 0.6; cursor: wait; }
 .fav-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .fav-row > div { flex: 1; min-width: 0; }
-.fav-row .btn-outline { width: auto; flex-shrink: 0; margin-top: 0; padding: 0.45rem 1.1rem; }
+.fav-row .btn-outline { width: auto; flex-shrink: 0; margin-top: 0; padding: 0.45rem 1.1rem; background: var(--green); color: #fff; }
+.fav-row .btn-outline:hover { background: #00564e; }
