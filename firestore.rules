@@ -1,3 +1,4 @@
+
 rules_version = '2';
 
 // CampusEats · s2-group3
@@ -74,7 +75,49 @@ service cloud.firestore {
 
     // ── Feature · owner 2410509 ──
 
-    // ── Feature · owner 2417219 ──
+    // ── Feature: Promotions · owner 2417219 ──
+    // promos/{shopId}_{CODE}
+    // Signed-in users can read promotions.
+    // Only the vendor who owns the shop can manage its promotions.
+    match /promos/{promoId} {
+
+      // Validate all required promotion fields.
+      function validPromo(data) {
+        return data.keys().hasAll([
+                 'shopId', 'code', 'discountPercent', 'active', 'createdAt'
+               ])
+          && data.keys().hasOnly([
+                 'shopId', 'code', 'discountPercent', 'active', 'createdAt'
+               ])
+          && data.shopId is string
+          && data.shopId.size() > 0
+          && data.code is string
+          && data.code.matches('^[A-Z0-9]{3,12}$')
+          && promoId == data.shopId + '_' + data.code
+          && data.discountPercent is int
+          && data.discountPercent >= 1
+          && data.discountPercent <= 100
+          && data.active is bool
+          && data.createdAt is timestamp;
+      }
+
+      // Students and vendors can read promotion codes.
+      allow read: if signedIn();
+
+      // Vendors can create valid promotions for their own shops.
+      allow create: if validPromo(request.resource.data)
+                    && request.resource.data.createdAt == request.time
+                    && shopOwner(request.resource.data.shopId);
+
+      // Vendors can only change the active status of their own promotions.
+      allow update: if request.resource.data.diff(resource.data)
+                        .affectedKeys().hasOnly(['active'])
+                    && validPromo(request.resource.data)
+                    && shopOwner(resource.data.shopId);
+
+      // Vendors can delete promotions belonging to their own shops.
+      allow delete: if shopOwner(resource.data.shopId);
+    }
 
     // ── Feature · owner 2416443 ──
 
