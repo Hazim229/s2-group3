@@ -61,5 +61,22 @@ service cloud.firestore {
     // ── Feature · owner 2416443 ──
 
     // ── Feature · owner 2410687 ──
+    // 2410687: Opening hours and sold out (vendors update, students read live)
+    match /vendors/{vendorId} {
+      // Students can read shop status, opening hours, and items live
+      allow read: if true;
+
+      // Only the logged-in vendor/owner can update opening hours or sold-out fields
+      allow update: if request.auth != null 
+                    && (request.auth.uid == resource.data.ownerId || request.auth.uid == vendorId);
+
+      // If your menu items are stored in a subcollection (e.g., /vendors/{vendorId}/items/{itemId})
+      match /items/{itemId} {
+        allow read: if true;
+        allow update: if request.auth != null 
+                      && (request.auth.uid == get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerId 
+                          || request.auth.uid == vendorId);
+      }
+    }
   }
 }
