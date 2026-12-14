@@ -3,11 +3,13 @@
 // /favourites: the signed-in user's saved menu items, newest first.
 import { Link } from 'react-router'
 import { useFavourites } from './useFavourites.js'
+import { useFavouriteDetails } from './useFavouriteDetails.js'
 import { Loading } from '../../components/Status.jsx'
 import './favourites.css'
 
 function FavouritesPage() {
   const { favourites, loading, error, toggle } = useFavourites()
+  const { shopName, menuItem } = useFavouriteDetails(favourites)
 
   if (loading) return <Loading />
 
@@ -21,14 +23,20 @@ function FavouritesPage() {
         </p>
       ) : (
         <ul className="order-list">
-          {favourites.map((fav) => (
+          {favourites.map((fav) => {
+            const item = menuItem(fav)
+            return (
             <li key={fav.id} className="card fav-row">
               <div>
                 <p className="cart-name">
                   <Link to={`/vendor/${fav.vendorId}`}>{fav.name}</Link>
                 </p>
-                <p className="muted">{fav.category}</p>
-                <p className="price">RM {Number(fav.price).toFixed(2)}</p>
+                <p className="muted">
+                  {shopName(fav) || fav.vendorId} · {fav.category}
+                </p>
+                {item?.description && <p className="muted">{item.description}</p>}
+                {item === null && <p className="muted">No longer on this shop's menu.</p>}
+                <p className="price">RM {Number(item?.price ?? fav.price).toFixed(2)}</p>
               </div>
               <button
                 type="button"
@@ -38,7 +46,8 @@ function FavouritesPage() {
                 Remove
               </button>
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
     </section>

@@ -26,7 +26,9 @@ export function useVendor(vendorId) {
       collection(db, 'vendors', vendorId, 'menu'),
       // vendorId on each item so the cart knows which shop it came from
       (snapshot) => setMenu(snapshot.docs.map((d) => ({ id: d.id, vendorId, ...d.data() }))),
-      onError,
+      // The menu rule only allows reads while the shop exists (2419247: real rules),
+      // so permission-denied here means "no such shop": let the page say Vendor not found.
+      (err) => (err.code === 'permission-denied' ? setMenu([]) : onError(err)),
     )
     return () => {
       stopVendor()

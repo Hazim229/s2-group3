@@ -36,10 +36,12 @@ service cloud.firestore {
     }
 
     // ── Shops and menus · owner 2419247 (Setup lead) ──
-    // Everyone reads. A vendor creates their shop with ownerUid = their own uid,
-    // and after that only that owner (or the admin) can change it. ownerUid cannot be changed.
+    // Shops are a public catalogue on purpose: guests browse them before logging in,
+    // so get and list are open with no condition. Writes are locked to the owner below.
+    // A vendor creates their shop with ownerUid = their own uid, and after that only
+    // that owner (or the admin) can change it. ownerUid cannot be changed.
     match /vendors/{shopId} {
-      allow read: if true;
+      allow get, list;
       allow create: if isAdmin()
                     || (isVendor() && request.resource.data.ownerUid == request.auth.uid);
       allow update: if isAdmin()
@@ -47,8 +49,10 @@ service cloud.firestore {
                         && request.resource.data.ownerUid == resource.data.ownerUid);
       allow delete: if isAdmin();
 
+      // 2419247: a menu is readable only while its shop exists, so a deleted shop's
+      // leftover menu items are hidden. Only the shop's owner (or the admin) writes.
       match /menu/{itemId} {
-        allow read: if true;
+        allow read: if exists(/databases/$(database)/documents/vendors/$(shopId));
         allow write: if isAdmin() || shopOwner(shopId);
       }
     }
