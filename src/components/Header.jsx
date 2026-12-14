@@ -1,4 +1,8 @@
+
+import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
+import { doc, onSnapshot } from 'firebase/firestore'
+import { db } from '../firebase.js'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
 
@@ -7,6 +11,28 @@ function Header() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
+  const [role, setRole] = useState(null)
+
+  useEffect(() => {
+    if (!user) {
+      setRole(null)
+      return
+    }
+
+    const unsubscribe = onSnapshot(
+      doc(db, 'users', user.uid),
+      (snapshot) => {
+        setRole(snapshot.exists() ? snapshot.data().role : null)
+      },
+      (error) => {
+        console.error('Unable to load user role:', error)
+        setRole(null)
+      },
+    )
+
+    return unsubscribe
+  }, [user])
+
   async function handleLogout() {
     await logout()
     navigate('/')
@@ -14,21 +40,45 @@ function Header() {
 
   return (
     <header className="header">
-      <NavLink to="/" className="logo-link"><h1 className="logo">CampusEats</h1></NavLink>
+      <NavLink to="/" className="logo-link">
+        <h1 className="logo">CampusEats</h1>
+      </NavLink>
+
       <nav className="nav">
         <NavLink to="/" end>Vendors</NavLink>
-        <NavLink to="/orders">My Orders</NavLink>
-        <NavLink to="/cart" className="cart">
-          Cart <span className="badge">{count}</span>
-        </NavLink>
-        {user ? (
+
+        {user && role === 'student' && (
           <>
-            <span className="user-name">Hi, {user.displayName || user.email}</span>
-            <button type="button" className="link" onClick={handleLogout}>Log out</button>
+            <NavLink to="/orders">My Orders</NavLink>
+            <NavLink to="/chats">My Chats</NavLink>
+            <NavLink to="/cart" className="cart">
+              Cart <span className="badge">{count}</span>
+            </NavLink>
           </>
-        ) : (
-          <NavLink to="/login">Log in</NavLink>
         )}
+
+        {user && role === 'vendor' && (
+          <>
+            <NavLink to="/vendor-inbox">Customer Messages</NavLink>
+          </>
+        )}
+
+        {user && (
+          <>
+            <span className="user-name">
+              Hi, {user.displayName || user.email}
+            </span>
+            <button
+              type="button"
+              className="link"
+              onClick={handleLogout}
+            >
+              Log out
+            </button>
+          </>
+        )}
+
+        {!user && <NavLink to="/login">Log in</NavLink>}
       </nav>
     </header>
   )

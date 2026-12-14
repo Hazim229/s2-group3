@@ -1,3 +1,4 @@
+
 rules_version = '2';
 
 // CampusEats · s2-group3
@@ -7,43 +8,69 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ── Shared helpers · owner 2419247 (Setup lead) ──
-    function signedIn() { return request.auth != null; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function role() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
-    function isAdmin()  { return signedIn() && role() == 'admin'; }
-    function isVendor() { return signedIn() && role() == 'vendor'; }
-    // shopOwner(shopId): the signed-in user is a vendor and vendors/{shopId}.ownerUid is their uid.
-    // Use it in your feature's rule, e.g. allow write: if shopOwner(request.resource.data.shopId);
-    // getAfter so a shop and its menu can be seeded in one batch.
+
+    function isAdmin() {
+      return signedIn() && role() == 'admin';
+    }
+
+    function isVendor() {
+      return signedIn() && role() == 'vendor';
+    }
+
+    // Existing helper: used by shop and menu features.
     function shopOwner(shopId) {
       return isVendor()
         && getAfter(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid == request.auth.uid;
     }
 
+    // ── Shared helpers · CampusEats chat feature ──
+    function isStudent() {
+      return signedIn() && role() == 'student';
+    }
+
+    function ownsShop(shopId) {
+      return isVendor()
+        && get(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid == request.auth.uid;
+    }
+
     // ── Users and roles · owner 2419247 (Setup lead) ──
-    // users/{uid}: { role: 'student' | 'vendor' | 'admin', ... }
-    // A user may create their own doc as 'student'; only the admin changes role.
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create: if signedIn() && request.auth.uid == uid
+      allow read: if signedIn()
+                  && (request.auth.uid == uid || isAdmin());
+
+      allow create: if signedIn()
+                    && request.auth.uid == uid
                     && request.resource.data.role == 'student';
+
       allow update: if isAdmin()
-                    || (signedIn() && request.auth.uid == uid
-                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
+                    || (signedIn()
+                        && request.auth.uid == uid
+                        && !request.resource.data.diff(resource.data)
+                          .affectedKeys().hasAny(['role']));
+
       allow delete: if isAdmin();
     }
 
     // ── Shops and menus · owner 2419247 (Setup lead) ──
-    // Everyone reads. A vendor creates their shop with ownerUid = their own uid,
-    // and after that only that owner (or the admin) can change it. ownerUid cannot be changed.
     match /vendors/{shopId} {
       allow read: if true;
+
       allow create: if isAdmin()
-                    || (isVendor() && request.resource.data.ownerUid == request.auth.uid);
+                    || (isVendor()
+                        && request.resource.data.ownerUid == request.auth.uid);
+
       allow update: if isAdmin()
-                    || (isVendor() && resource.data.ownerUid == request.auth.uid
+                    || (isVendor()
+                        && resource.data.ownerUid == request.auth.uid
                         && request.resource.data.ownerUid == resource.data.ownerUid);
+
       allow delete: if isAdmin();
 
       match /menu/{itemId} {
@@ -55,11 +82,108 @@ service cloud.firestore {
     // ── Feature · owner 2419247 ──
 
     // ── Feature · owner 2410509 ──
+    // Student-Vendor chat permissions.
+
+   
+match /chats/{chatId} {
+
+  // Students can access their own chats.
+  // Vendors can access chats belonging to their shops.
+  allow get: if signedIn()
+    && (
+      chatId.matches('^' + request.auth.uid + '_.*')
+      || (resource != null && ownsShop(resource.data.vendorId))
+    );
+
+  // Inbox queries are restricted by customer or vendor UID.
+  allow list: if signedIn()
+    && (
+      resource.data.customerId == request.auth.uid
+      || resource.data.vendorUid == request.auth.uid
+    );
+
+  // Only students can start conversations with existing shops.
+  allow create: if isStudent()
+    && request.resource.data.customerId == request.auth.uid
+    && request.resource.data.vendorId is string
+    && request.resource.data.vendorUid is string
+    && exists(
+      /databases/$(database)/documents/vendors/$(request.resource.data.vendorId)
+    )
+    && get(
+      /databases/$(database)/documents/vendors/$(request.resource.data.vendorId)
+    ).data.ownerUid == request.resource.data.vendorUid
+    && request.resource.data.vendorUid != request.auth.uid
+    && chatId == request.auth.uid + '_' + request.resource.data.vendorId
+    && request.resource.data.keys().hasOnly([
+      'customerId',
+      'customerName',
+      'vendorId',
+      'vendorUid',
+      'lastMessage',
+      'createdAt',
+      'updatedAt'
+    ])
+    && request.resource.data.customerName is string
+    && request.resource.data.lastMessage == ''
+    && request.resource.data.createdAt is timestamp
+    && request.resource.data.updatedAt is timestamp;
+
+  // Participants can update only message summary information.
+  allow update: if signedIn()
+    && (
+      resource.data.customerId == request.auth.uid
+      || ownsShop(resource.data.vendorId)
+    )
+    && request.resource.data.diff(resource.data)
+      .affectedKeys().hasOnly(['lastMessage', 'updatedAt'])
+    && request.resource.data.lastMessage is string
+    && request.resource.data.lastMessage.size() <= 2000
+    && request.resource.data.updatedAt is timestamp;
+
+  allow delete: if false;
+
+  // Messages inside a conversation.
+  match /messages/{messageId} {
+
+    function chatParticipant() {
+      return signedIn()
+        && (
+          get(
+            /databases/$(database)/documents/chats/$(chatId)
+          ).data.customerId == request.auth.uid
+          || ownsShop(
+            get(
+              /databases/$(database)/documents/chats/$(chatId)
+            ).data.vendorId
+          )
+        );
+    }
+
+    allow read: if chatParticipant();
+
+    allow create: if chatParticipant()
+      && request.resource.data.senderId == request.auth.uid
+      && request.resource.data.text is string
+      && request.resource.data.text.size() > 0
+      && request.resource.data.text.size() <= 2000
+      && request.resource.data.createdAt is timestamp
+      && request.resource.data.keys().hasOnly([
+        'senderId',
+        'text',
+        'createdAt'
+      ]);
+
+    allow update, delete: if false;
+  }
+}
+
 
     // ── Feature · owner 2417219 ──
 
     // ── Feature · owner 2416443 ──
 
     // ── Feature · owner 2410687 ──
+
   }
 }

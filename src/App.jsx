@@ -11,6 +11,9 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
+import ChatPage from './features/order-chat/ChatPage.jsx'
+import ChatInbox from './features/order-chat/ChatInbox.jsx'
+import VendorInbox from './features/order-chat/VendorInbox.jsx'
 
 function App() {
   return (
@@ -28,6 +31,9 @@ function App() {
                 <Route path="cart" element={<CartPage />} />
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="seed" element={<SeedPage />} />
+                <Route path="chat/:chatId" element={<ChatPage />} />
+                <Route path="chats" element={<ChatInbox />} />
+                <Route path="vendor-inbox" element={<VendorInbox />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>
