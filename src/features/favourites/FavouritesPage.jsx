@@ -1,15 +1,18 @@
 // Feature: Favourites · 2419247
 // Owner: 2419247
 // /favourites: the signed-in user's saved menu items, newest first.
+// Layout: details on top, action bar underneath with Remove and Add to cart.
 import { Link } from 'react-router'
 import { useFavourites } from './useFavourites.js'
 import { useFavouriteDetails } from './useFavouriteDetails.js'
+import { useCart } from '../../hooks/useCart.js'
 import { Loading } from '../../components/Status.jsx'
 import './favourites.css'
 
 function FavouritesPage() {
   const { favourites, loading, error, toggle } = useFavourites()
   const { shopName, menuItem } = useFavouriteDetails(favourites)
+  const { addToCart } = useCart()
 
   if (loading) return <Loading />
 
@@ -23,34 +26,72 @@ function FavouritesPage() {
         </p>
       ) : (
         <ul className="order-list">
-          {favourites.map((fav) => {
-            const item = menuItem(fav)
-            return (
-            <li key={fav.id} className="card fav-row">
-              <div>
-                <p className="cart-name">
-                  <Link to={`/vendor/${fav.vendorId}`}>{fav.name}</Link>
-                </p>
-                <p className="muted">
-                  {shopName(fav) || fav.vendorId} · {fav.category}
-                </p>
-                {item?.description && <p className="muted">{item.description}</p>}
-                {item === null && <p className="muted">No longer on this shop's menu.</p>}
-                <p className="price">RM {Number(item?.price ?? fav.price).toFixed(2)}</p>
-              </div>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => toggle({ id: fav.itemId, vendorId: fav.vendorId, name: fav.name })}
-              >
-                Remove
-              </button>
-            </li>
-            )
-          })}
+          {favourites.map((fav) => (
+            <FavouriteRow
+              key={fav.id}
+              fav={fav}
+              shop={shopName(fav) || fav.vendorId}
+              item={menuItem(fav)}
+              onAdd={addToCart}
+              onRemove={toggle}
+            />
+          ))}
         </ul>
       )}
     </section>
+  )
+}
+
+// item: the live menu item (undefined while loading, null if it was taken off the menu).
+function FavouriteRow({ fav, shop, item, onAdd, onRemove }) {
+  const gone = item === null
+  const soldOut = Boolean(item) && item.available === false
+  const canAdd = Boolean(item) && !soldOut
+  const price = Number(item?.price ?? fav.price)
+  const category = item?.category || fav.category
+
+  // Same shape as a menu item, so the cart treats it like one added from the shop page.
+  const cartItem = { ...item, id: fav.itemId, vendorId: fav.vendorId }
+
+  let addLabel = 'Add to cart'
+  if (soldOut) addLabel = 'Sold out'
+  if (gone) addLabel = 'Unavailable'
+
+  return (
+    <li className="card fav-card">
+      <div className="fav-top">
+        <div className="thumb fav-thumb" aria-hidden="true">
+          {fav.name.charAt(0)}
+        </div>
+        <div className="fav-info">
+          <p className="fav-shop-line">
+            <Link to={`/vendor/${fav.vendorId}`} className="fav-shop">{shop}</Link>
+          </p>
+          <div className="fav-title-row">
+            <Link to={`/vendor/${fav.vendorId}`} className="fav-name">{fav.name}</Link>
+            <span className="fav-price">RM {price.toFixed(2)}</span>
+          </div>
+          <p className="muted">
+            {category}
+            {soldOut && <span className="fav-sold">Sold out</span>}
+          </p>
+          {item?.description && <p className="muted">{item.description}</p>}
+          {gone && <p className="muted">No longer on this shop's menu.</p>}
+        </div>
+      </div>
+      <div className="fav-actions">
+        <button
+          type="button"
+          className="fav-remove"
+          onClick={() => onRemove({ id: fav.itemId, vendorId: fav.vendorId, name: fav.name })}
+        >
+          Remove from favourites
+        </button>
+        <button type="button" className="btn fav-add" disabled={!canAdd} onClick={() => onAdd(cartItem)}>
+          {addLabel}
+        </button>
+      </div>
+    </li>
   )
 }
 
