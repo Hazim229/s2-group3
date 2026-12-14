@@ -2,7 +2,7 @@
 
 One line per member per week: what you asked, what the AI gave, and what **you** changed.
 
-| Week | Matric  | What I asked                                        | What AI gave                                                                      | What I changed                                                                                                                                      |
+| Week | Matric  | What I asked| What AI gave| What  I changed |
 | ---- | ------- | --------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | W8   | 2419247 | Firebase setup and base app from the Week 5 starter | Console steps, firestore.rules with ownerUid roles, seed page and Firestore hooks | Told it to stop the Firestore switch until the base was set up and to use the Week 5 starter, not my Week 6 build; ran the setup and deploys myself |
 | W9   | 2419247 | Fix members' shop JSON and README conflicts         | Corrected JSON (brackets, id prefixes), shopOwner helper, features sign-up tab    | Checked each shop seeded under the right owner, merged the PRs, fixed the README row clash                                                          |
@@ -12,3 +12,4 @@ One line per member per week: what you asked, what the AI gave, and what **you**
 | W8| 2410509 | Help with understanding CampusEats project setup, Git workflow and Firebase configuration | Explained project setup, Git commands, Firebase workflow and vendor registration | 	Set up the project in VS Code and registered my CampusEats account |
 | W9 | 2410509 | Help with preparing my shop JSON, resolving Git conflicts, merging my shop PR and planning my feature contribution  | Explained JSON structure, Git conflict resolution, PR workflow, shop seeding and feature branch setup | Updated my shop JSON, merged my shop PR, created my Order Chat feature branch and prepared for feature development |
 | W10 | 2419247 | Build my Favourites feature (heart on menu items, My favourites page) and its Firestore rule | useFavourites hook on users/{uid}/favourites, FavouriteButton, FavouritesPage, owner-only rule with field checks | Picked doc id vendorId_itemId so an item can't be saved twice, kept one listener per menu instead of per card, hid the heart for guests |
+| W9 | 2410687 | What and how to use git and pull as a group | Guide to use git and What is git | Nothing 
