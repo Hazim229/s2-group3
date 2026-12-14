@@ -161,6 +161,32 @@ service cloud.firestore {
     }
 
     // ── Feature · owner 2416443 ──
+   match /reviews/{orderId} {
+  // Any signed-in student can read reviews.
+  allow read: if request.auth != null;
+
+  // Create only: the document id must equal the order id, so one order = one review.
+  allow create: if request.auth != null
+    && request.resource.data.keys().hasOnly(['orderId', 'userId', 'vendorId', 'rating', 'comment', 'createdAt'])
+    && request.resource.data.keys().hasAll(['orderId', 'userId', 'vendorId', 'rating', 'comment', 'createdAt'])
+    && request.resource.data.orderId == orderId
+    && request.resource.data.userId == request.auth.uid
+    && request.resource.data.rating is int
+    && request.resource.data.rating >= 1
+    && request.resource.data.rating <= 5
+    && request.resource.data.comment is string
+    && request.resource.data.comment.size() >= 1
+    && request.resource.data.comment.size() <= 300
+    && request.resource.data.createdAt == request.time
+    // The order must exist, belong to this student, be collected, and match the vendor.
+    && exists(/databases/$(database)/documents/orders/$(orderId))
+    && get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid
+    && get(/databases/$(database)/documents/orders/$(orderId)).data.status == 'collected'
+    && get(/databases/$(database)/documents/orders/$(orderId)).data.vendorId == request.resource.data.vendorId;
+
+  // writing to an existing review id counts as an update.
+  allow update, delete: if false;
+}
 
     // ── Feature · owner 2410687 ──
   }
