@@ -57,6 +57,89 @@ service cloud.firestore {
       }
     }
 
+    // ── Orders · owner 2419247 (Setup lead) ──
+    // orders/{orderId}: one per shop per checkout (see src/services/orders.js).
+    // The customer creates it as 'placed'. The customer and the shop's owner can read it.
+    // The shop's owner moves the status along; the customer may only cancel while 'placed'.
+    // Promotions integration · 2417219: optional subtotal, discount and promotion (see below).
+    match /orders/{orderId} {
+      // ── Promotions integration · 2417219 ──
+      // Money in RM: a number with at most two decimals (whole sen), never negative.
+      function validMoney(value) {
+        return value is number && value >= 0 && value <= 900719925474.0
+          && value == math.round(value * 100) / 100.0;
+      }
+      // The promotion must exist now, be active, and have the same percentage.
+      function matchesActivePromotion(d) {
+        let promoId = d.vendorId + '_' + d.promotion.code;
+        let promo = getAfter(/databases/$(database)/documents/promos/$(promoId)).data;
+        return promo.shopId == d.vendorId && promo.code == d.promotion.code
+          && promo.active == true && promo.discountPercent == d.promotion.discountPercent;
+      }
+      // Snapshot { shopId, code, discountPercent } of this order's own shop. The discount is
+      // subtotal x percent, rounded to the nearest sen like calculateCheckout in promoLogic.js.
+      function validOrderPromotion(d) {
+        return d.promotion is map
+          && d.promotion.keys().hasAll(['shopId', 'code', 'discountPercent'])
+          && d.promotion.keys().hasOnly(['shopId', 'code', 'discountPercent'])
+          && d.promotion.shopId == d.vendorId
+          && d.promotion.code is string && d.promotion.code.matches('^[A-Z0-9]{3,12}$')
+          && d.promotion.discountPercent is int
+          && d.promotion.discountPercent >= 1 && d.promotion.discountPercent <= 100
+          && d.subtotal > 0
+          && matchesActivePromotion(d)
+          && math.round(d.discount * 100)
+             == math.round(math.round(d.subtotal * 100) * d.promotion.discountPercent / 100.0);
+      }
+      // Older orders have none of the three fields. Newer orders have all three:
+      // total = subtotal - discount, and a discount needs a valid promotion snapshot.
+      function validPromotionFields(d) {
+        return !d.keys().hasAny(['subtotal', 'discount', 'promotion'])
+          || (d.keys().hasAll(['subtotal', 'discount', 'promotion'])
+              && validMoney(d.subtotal) && validMoney(d.discount)
+              && d.discount <= d.subtotal
+              && math.round(d.total * 100) == math.round(d.subtotal * 100) - math.round(d.discount * 100)
+              && ((d.promotion == null && d.discount == 0) || validOrderPromotion(d)));
+      }
+
+      function validNewOrder(d) {
+        return d.keys().hasAll(['userId', 'customerName', 'mahallah', 'pickupTime', 'vendorId',
+                                'vendorOwnerUid', 'lines', 'total', 'status', 'createdAt'])
+          && d.keys().hasOnly(['userId', 'customerName', 'mahallah', 'pickupTime', 'vendorId',
+                                'vendorOwnerUid', 'lines', 'total', 'status', 'createdAt',
+                                'subtotal', 'discount', 'promotion'])
+          && d.userId == request.auth.uid
+          && d.customerName is string && d.customerName.size() >= 3 && d.customerName.size() <= 60
+          && d.mahallah is string && d.mahallah.size() > 0
+          && d.pickupTime is string && d.pickupTime.matches('^[0-2][0-9]:[0-5][0-9]$')
+          && d.vendorId is string
+          && exists(/databases/$(database)/documents/vendors/$(d.vendorId))
+          && d.vendorOwnerUid == get(/databases/$(database)/documents/vendors/$(d.vendorId)).data.ownerUid
+          && d.lines is list && d.lines.size() > 0 && d.lines.size() <= 50
+          && d.total is number && d.total >= 0
+          && validMoney(d.total) && validPromotionFields(d)
+          && d.status == 'placed'
+          && d.createdAt == request.time;
+      }
+      function onlyStatusChanges() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      }
+
+      allow create: if signedIn() && validNewOrder(request.resource.data);
+      allow read: if signedIn()
+                  && (resource.data.userId == request.auth.uid
+                      || resource.data.vendorOwnerUid == request.auth.uid
+                      || isAdmin());
+      allow update: if signedIn() && onlyStatusChanges() && (
+                       (resource.data.vendorOwnerUid == request.auth.uid
+                         && request.resource.data.status in ['placed', 'preparing', 'ready', 'collected', 'cancelled'])
+                    || (resource.data.userId == request.auth.uid
+                         && resource.data.status == 'placed'
+                         && request.resource.data.status == 'cancelled')
+                    || isAdmin());
+      allow delete: if isAdmin();
+    }
+
     // ── Feature · owner 2419247 ──
     // 2419247: favourites, owner only.
     // users/{uid}/favourites/{favId}: { vendorId, itemId, name, price, category, addedAt }

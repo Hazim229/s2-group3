@@ -182,7 +182,9 @@ function CartPage() {
     setCheckoutError("");
   }
 
-  // Revalidate the promotion immediately before saving the order.
+  // Revalidate the promotion before saving orders to Firestore.
+  // Promotions: 2417219
+  // Firestore order integration: 2419247
   async function handlePlaceOrder(details) {
     if (busyRef.current) return;
 
@@ -193,6 +195,16 @@ function CartPage() {
       return;
     }
 
+    // All orders now require a Firestore connection.
+    if (!navigator.onLine) {
+      setCheckoutError(
+        activePromo
+          ? "Connect to the internet to verify your promotion before checkout."
+          : "Connect to the internet to place your order.",
+      );
+      return;
+    }
+
     busyRef.current = true;
     setPlacingOrder(true);
 
@@ -200,13 +212,6 @@ function CartPage() {
       let verifiedPromo = null;
 
       if (activePromo) {
-        if (!navigator.onLine) {
-          setCheckoutError(
-            "Connect to the internet to verify your promotion before checkout.",
-          );
-          return;
-        }
-
         const result = await findPromo(activePromo.shopId, activePromo.code, {
           fromServer: true,
         });
@@ -254,14 +259,30 @@ function CartPage() {
 
       if (!mountedRef.current) return;
 
-      placeOrder(details, verifiedPromo);
+      if (!navigator.onLine) {
+        setCheckoutError(
+          "Connection unavailable. Connect to the internet before checkout.",
+        );
+        return;
+      }
+
+      // Wait for all Firestore orders to be saved successfully.
+      await placeOrder(details, verifiedPromo);
+
+      if (!mountedRef.current) return;
+
       navigate("/orders");
     } catch (error) {
       console.error("Checkout failed:", error);
 
       if (mountedRef.current) {
+        // Firestore refused the save (for example, the promotion was turned off
+        // after it was checked). Nothing was saved and the cart is kept.
         setCheckoutError(
-          "Unable to complete checkout. Please try again. No order was placed.",
+          error.code === "permission-denied"
+            ? "Order not placed. Your promotion or cart may have changed. Please review your cart and try again."
+            : error.message ||
+                "Unable to complete checkout. Please check your orders and try again.",
         );
       }
     } finally {

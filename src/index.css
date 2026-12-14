@@ -107,3 +107,11 @@ a.card:hover { border-color: var(--green-light); }
 .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); margin-top: 0.5rem; }
 .user-name { opacity: 0.9; font-size: 0.9rem; }
 .nav { align-items: center; }
+
+/* Orders in Firestore · 2419247 */
+.status.order-placed { background: #e6f2f0; color: var(--green); }
+.status.order-preparing { background: #fff4d6; color: #8a5a00; }
+.status.order-ready { background: #e3f7e8; color: #1b7a3a; }
+.status.order-collected { background: #eef0f3; color: var(--muted); }
+.status.order-cancelled { background: #fdecea; color: #b3261e; }
+.order-cancel { width: auto; padding: 0.4rem 1rem; }
