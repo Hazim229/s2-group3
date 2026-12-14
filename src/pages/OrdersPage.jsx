@@ -1,5 +1,6 @@
 // Feature: Base · My orders from Firestore
 // Owner: 2419247
+// Promotions integration: 2417219 (promotion, subtotal and discount lines)
 // Feature: Ratings and Reviews · Review button on collected orders
 //co Owner : 2416443 @ Dinie
 import { useEffect, useState } from "react";
@@ -109,6 +110,25 @@ function OrdersPage() {
               <p className="muted">
                 {order.lines.map((l) => `${l.qty}× ${l.name}`).join(", ")}
               </p>
+              {/* Promotions · 2417219: older orders have no promotion fields and skip this. */}
+              {order.promotion && (
+                <>
+                  <p className="muted">
+                    Promotion: {order.promotion.code} (
+                    {order.promotion.discountPercent}% off)
+                  </p>
+                  {Number.isFinite(order.subtotal) && (
+                    <p className="muted">
+                      Subtotal: RM {order.subtotal.toFixed(2)}
+                    </p>
+                  )}
+                  {Number.isFinite(order.discount) && (
+                    <p className="muted">
+                      Discount: − RM {order.discount.toFixed(2)}
+                    </p>
+                  )}
+                </>
+              )}
               <p className="price">RM {Number(order.total).toFixed(2)}</p>
               {order.status === "placed" && (
                 <button
