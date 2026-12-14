@@ -53,6 +53,20 @@ service cloud.firestore {
     }
 
     // ── Feature · owner 2419247 ──
+    // 2419247: favourites, owner only.
+    // users/{uid}/favourites/{favId}: { vendorId, itemId, name, price, category, addedAt }
+    // Only that user reads, saves or removes their own favourites. No one else, not even vendors.
+    match /users/{uid}/favourites/{favId} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(['vendorId', 'itemId', 'name', 'price', 'category', 'addedAt'])
+                            && request.resource.data.vendorId is string
+                            && request.resource.data.itemId is string
+                            && favId == request.resource.data.vendorId + '_' + request.resource.data.itemId
+                            && request.resource.data.name is string
+                            && request.resource.data.price is number
+                            && request.resource.data.addedAt == request.time;
+    }
 
     // ── Feature · owner 2410509 ──
 
