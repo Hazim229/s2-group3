@@ -16,7 +16,7 @@ function validate(values) {
 }
 
 // A CONTROLLED form: every input's value comes from state, and every change updates state.
-function CheckoutForm({ onPlaceOrder }) {
+function CheckoutForm({ onPlaceOrder, busy = false }) {
   const [values, setValues] = useState({ name: '', mahallah: '', pickupTime: '' })
   const [errors, setErrors] = useState({})
 
@@ -29,7 +29,7 @@ function CheckoutForm({ onPlaceOrder }) {
     event.preventDefault() // stop the browser reloading the page
     const found = validate(values)
     setErrors(found)
-    if (Object.keys(found).length === 0) {
+    if (Object.keys(found).length === 0 && !busy) {
       onPlaceOrder(values)
     }
   }
@@ -55,7 +55,9 @@ function CheckoutForm({ onPlaceOrder }) {
       <input id="pickupTime" name="pickupTime" type="time" value={values.pickupTime} onChange={handleChange} />
       {errors.pickupTime && <p className="field-error">{errors.pickupTime}</p>}
 
-      <button type="submit" className="btn">Place order</button>
+      <button type="submit" className="btn" disabled={busy}>
+        {busy ? 'Placing order…' : 'Place order'}
+      </button>
     </form>
   )
 }
