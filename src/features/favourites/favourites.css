@@ -18,4 +18,5 @@
 .fav-btn.is-saved { background: var(--green-light); border-color: var(--green); }
 .fav-btn:disabled { opacity: 0.6; cursor: wait; }
 .fav-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.fav-row .btn-outline { margin-top: 0; }
+.fav-row > div { flex: 1; min-width: 0; }
+.fav-row .btn-outline { width: auto; flex-shrink: 0; margin-top: 0; padding: 0.45rem 1.1rem; }
