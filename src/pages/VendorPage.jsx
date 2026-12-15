@@ -1,28 +1,60 @@
-// Feature: Base · shop page from Firestore
-// Owner: 2419247
-import { Link, useParams } from "react-router";
-import { useVendor } from "../hooks/useVendor.js";
-import MenuList from "../components/MenuList.jsx";
-import { Loading, ErrorMessage } from "../components/Status.jsx";
-import Ratings from "../features/ratings_reviews/Ratings.jsx";
 
-// The :id part of /vendor/:id arrives through useParams().
+import { Link, useParams, useNavigate } from 'react-router'
+import { useState } from 'react'
+import { useVendor } from '../hooks/useVendor.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { getOrCreateChat } from '../features/order-chat/chatService.js'
+import MenuList from '../components/MenuList.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
+import Ratings from '../features/ratings_reviews/Ratings.jsx'
+
 function VendorPage() {
-  const { id } = useParams();
-  const { vendor, menu, loading, error, reload } = useVendor(id);
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const { vendor, menu, loading, error, reload } = useVendor(id)
 
-  if (loading) return <Loading />;
-  if (error) return <ErrorMessage message={error} onRetry={reload} />;
+  const [chatLoading, setChatLoading] = useState(false)
+  const [chatError, setChatError] = useState('')
+
+  async function handleChat() {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+
+    try {
+      setChatLoading(true)
+      setChatError('')
+
+      const chatId = await getOrCreateChat(
+        user.uid,
+        id,
+        user.displayName || 'Student',
+        vendor.ownerUid
+      )
+
+      navigate(`/chat/${chatId}`)
+    } catch (err) {
+      setChatError(err.message)
+    } finally {
+      setChatLoading(false)
+    }
+  }
+
+  if (loading) return <Loading />
+  if (error) return <ErrorMessage message={error} onRetry={reload} />
 
   if (!vendor) {
     return (
       <section>
         <h2 className="section-title">Vendor not found</h2>
         <p className="muted">
-          There is no vendor called “{id}”. <Link to="/">Back to vendors</Link>
+          There is no vendor called “{id}”.{' '}
+          <Link to="/">Back to vendors</Link>
         </p>
       </section>
-    );
+    )
   }
 
   return (
@@ -30,14 +62,25 @@ function VendorPage() {
       <p>
         <Link to="/">← All vendors</Link>
       </p>
+
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
+
+      <div style={{ margin: '16px 0' }}>
+        <button onClick={handleChat} disabled={chatLoading}>
+          {chatLoading ? 'Opening chat...' : 'Chat with Vendor'}
+        </button>
+
+        {chatError && <p role="alert">{chatError}</p>}
+      </div>
+
       <MenuList items={menu} />
+
       <Ratings vendorId={id} />
     </section>
-  );
+  )
 }
 
-export default VendorPage;
+export default VendorPage
