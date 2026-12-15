@@ -46,23 +46,19 @@ function Header() {
       <nav className="nav">
         <NavLink to="/" end>Vendors</NavLink>
 
-        {user && role === 'student' && (
-          <>
-            <NavLink to="/orders">My Orders</NavLink>
-            <NavLink to="/chats">My Chats</NavLink>
-            <NavLink to="/favourites">Favourites</NavLink>
-            <NavLink to="/cart" className="cart">
-              Cart <span className="badge">{count}</span>
-            </NavLink>
-          </>
-        )}
-
+        <NavLink to="/orders">My Orders</NavLink>
+        {user && <NavLink to="/favourites">Favourites</NavLink>}
+        {/* Order chat · 2410509 */}
+        {user && role === 'student' && <NavLink to="/chats">My Chats</NavLink>}
         {user && role === 'vendor' && (
           <>
             <NavLink to="/vendor-inbox">Customer Messages</NavLink>
             <NavLink to="/promotions">Promotions</NavLink>
           </>
         )}
+        <NavLink to="/cart" className="cart">
+          Cart <span className="badge">{count}</span>
+        </NavLink>
 
         {user && (
           <>
