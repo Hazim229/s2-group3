@@ -231,21 +231,31 @@ service cloud.firestore {
 }
 
     // ── Feature · owner 2410687 ──
-    // 2410687: Opening hours and sold out (vendors update, students read live)
-    match /vendors/{vendorId} {
-      // Students can read shop status, opening hours, and items live
-      allow read: if true;
+    // 2410687: Opening hours and sold out (vendors update, students read live).
+    // Data: vendors/{shopId}.openingHours = { open: "08:00", close: "22:00", isClosed: false }
+    //       (the shop files' original openHours text is still allowed)
+    //       vendors/{shopId}/menu/{itemId}.available (false = sold out)
+    // Shops and menus are already public to read (base rules above).
+    // Here: the shop's owner may change ONLY these fields, with the right types.
+    // (Rewritten by 2419247, Setup lead: the first version had an always-true read, an ownerId
+    //  field that does not exist, and an /items path; menus live under /menu.)
+    function validOpeningHours(h) {
+      return h is map && h.keys().hasOnly(['open', 'close', 'isClosed'])
+        && h.open is string && h.open.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && h.close is string && h.close.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && h.isClosed is bool;
+    }
+    match /vendors/{shopId} {
+      allow update: if shopOwner(shopId)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openingHours', 'openHours'])
+                    && (!('openingHours' in request.resource.data) || validOpeningHours(request.resource.data.openingHours))
+                    && (!('openHours' in request.resource.data)
+                        || (request.resource.data.openHours is string && request.resource.data.openHours.size() <= 40));
 
-      // Only the logged-in vendor/owner can update opening hours or sold-out fields
-      allow update: if request.auth != null 
-                    && (request.auth.uid == resource.data.ownerId || request.auth.uid == vendorId);
-
-      // If your menu items are stored in a subcollection (e.g., /vendors/{vendorId}/items/{itemId})
-      match /items/{itemId} {
-        allow read: if true;
-        allow update: if request.auth != null 
-                      && (request.auth.uid == get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerId 
-                          || request.auth.uid == vendorId);
+      match /menu/{itemId} {
+        allow update: if shopOwner(shopId)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available'])
+                      && request.resource.data.available is bool;
       }
     }
   }
