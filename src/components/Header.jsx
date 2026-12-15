@@ -10,7 +10,6 @@ function Header() {
   const { count } = useCart()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-
   const [role, setRole] = useState(null)
 
   useEffect(() => {
@@ -51,6 +50,7 @@ function Header() {
           <>
             <NavLink to="/orders">My Orders</NavLink>
             <NavLink to="/chats">My Chats</NavLink>
+            <NavLink to="/favourites">Favourites</NavLink>
             <NavLink to="/cart" className="cart">
               Cart <span className="badge">{count}</span>
             </NavLink>
@@ -60,6 +60,7 @@ function Header() {
         {user && role === 'vendor' && (
           <>
             <NavLink to="/vendor-inbox">Customer Messages</NavLink>
+            <NavLink to="/promotions">Promotions</NavLink>
           </>
         )}
 

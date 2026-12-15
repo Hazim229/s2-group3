@@ -43,7 +43,10 @@ export function AuthProvider({ children }) {
   }
 
   function loginWithGoogle() {
-    return signInWithPopup(auth, new GoogleAuthProvider())
+    const provider = new GoogleAuthProvider()
+    // Always show Google's account chooser, so a different account can be picked (2419247)
+    provider.setCustomParameters({ prompt: 'select_account' })
+    return signInWithPopup(auth, provider)
   }
 
   function logout() {
