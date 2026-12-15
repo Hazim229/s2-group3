@@ -187,11 +187,11 @@ service cloud.firestore {
     // Student-Vendor chat permissions.
 
    
-match /chats/{chatId} {
+   match /chats/{chatId} {
 
-  // Students can access their own chats.
-  // Vendors can access chats belonging to their shops.
-  allow get: if signedIn()
+    // Students can access their own chats.
+     // Vendors can access chats belonging to their shops.
+    allow get: if signedIn()
     && (
       chatId.matches('^' + request.auth.uid + '_.*')
       || (resource != null && ownsShop(resource.data.vendorId))
@@ -277,8 +277,8 @@ match /chats/{chatId} {
       ]);
 
     allow update, delete: if false;
-  }
-}
+   }
+  
 
 
     // ── Feature: Promotions · owner 2417219 ──
@@ -327,7 +327,31 @@ match /chats/{chatId} {
 
     // ── Feature · owner 2416443 ──
 
-    // ── Feature · owner 2410687 ──
+        // ── Feature · owner 2410687 ──
+    // Opening hours and sold out (vendors update, students read live).
+    // Data: vendors/{shopId}.openingHours = { open: "08:00", close: "22:00", isClosed: false }
+    // vendors/{shopId}/menu/{itemId}.available (false = sold out)
+
+    function validOpeningHours(h) {
+      return h is map && h.keys().hasOnly(['open', 'close', 'isClosed'])
+        && h.open is string && h.open.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && h.close is string && h.close.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && h.isClosed is bool;
+    }
+
+    match /vendors/{shopId} {
+      allow update: if shopOwner(shopId)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openingHours', 'openHours'])
+                    && (!('openingHours' in request.resource.data) || validOpeningHours(request.resource.data.openingHours))
+                    && (!('openHours' in request.resource.data)
+                        || (request.resource.data.openHours is string && request.resource.data.openHours.size() <= 40));
+
+      match /menu/{itemId} {
+        allow update: if shopOwner(shopId)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available'])
+                      && request.resource.data.available is bool;
+      }
+    }
 
   }
 }

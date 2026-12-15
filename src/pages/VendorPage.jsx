@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { getOrCreateChat } from '../features/order-chat/chatService.js'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
+import Ratings from '../features/ratings_reviews/Ratings.jsx'
 
 function VendorPage() {
   const { id } = useParams()
@@ -27,11 +28,12 @@ function VendorPage() {
       setChatError('')
 
       const chatId = await getOrCreateChat(
-       user.uid,
-       id,
-       user.displayName || 'Student',
-       vendor.ownerUid,
-       )
+        user.uid,
+        id,
+        user.displayName || 'Student',
+        vendor.ownerUid
+      )
+
       navigate(`/chat/${chatId}`)
     } catch (err) {
       setChatError(err.message)
@@ -48,7 +50,8 @@ function VendorPage() {
       <section>
         <h2 className="section-title">Vendor not found</h2>
         <p className="muted">
-          There is no vendor called “{id}”. <Link to="/">Back to vendors</Link>
+          There is no vendor called “{id}”.{' '}
+          <Link to="/">Back to vendors</Link>
         </p>
       </section>
     )
@@ -56,10 +59,14 @@ function VendorPage() {
 
   return (
     <section>
-      <p><Link to="/">← All vendors</Link></p>
+      <p>
+        <Link to="/">← All vendors</Link>
+      </p>
 
       <h2 className="section-title">{vendor.name}</h2>
-      <p className="muted">{vendor.location} · {vendor.openHours}</p>
+      <p className="muted">
+        {vendor.location} · {vendor.openHours}
+      </p>
 
       <div style={{ margin: '16px 0' }}>
         <button onClick={handleChat} disabled={chatLoading}>
@@ -70,6 +77,8 @@ function VendorPage() {
       </div>
 
       <MenuList items={menu} />
+
+      <Ratings vendorId={id} />
     </section>
   )
 }
