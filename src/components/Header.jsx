@@ -48,7 +48,7 @@ function Header() {
           Vendors
         </NavLink>
 
-        {user && role === "student" && (
+         {user && role === "student" && (
           <>
             <NavLink to="/orders">My Orders</NavLink>
             <NavLink to="/chats">My Chats</NavLink>
@@ -60,13 +60,14 @@ function Header() {
         )}
 
         {user && role === "vendor" && (
+
           <>
             <NavLink to="/vendor-inbox">Customer Messages</NavLink>
             <NavLink to="/promotions">Promotions</NavLink>
             <NavLink to="/dashboard">Dashboard</NavLink>
           </>
         )}
-
+        
         {user && (
           <>
             <span className="user-name">
