@@ -1,14 +1,12 @@
 # s2-group3 · Section 2 · Group 03
 
-
-
-| Matric  | Role       | Shop                      | Feature             | Branch                  | Folder                |
-| ------- | ---------- | ------------------------- | ------------------- | ----------------------- | --------------------- |
-| 2419247 | Setup lead | Kafe Mahallah Zubair      | Favourites | feature-favourites | src/features/favourites |
-| 2410509 | Member     | Restoran Maju             | Order Chat              |    feature-order-chat                   | src/features/order-chat               |
-| 2417219 | Member     | Pokpan's Kitchen          | Promotions | feature-promotions-2417219 | src/features/promotions |
-| 2416443 | Member     | Dinie Caffe               | Ratings and Reviews | feature-ratings-2416443 | /src/features/ratings |
-| 2410687 | Member     | Mahallah Uthman Cafeteria | Opening Hours and Sold Out | feature-opening | /src/features/opening |
+| Matric  | Role       | Shop                      | Feature                    | Branch                     | Folder                        |
+| ------- | ---------- | ------------------------- | -------------------------- | -------------------------- | ----------------------------- |
+| 2419247 | Setup lead | Kafe Mahallah Zubair      | Favourites                 | feature-favourites         | src/features/favourites       |
+| 2410509 | Member     | Restoran Maju             | Order Chat                 | feature-order-chat         | src/features/order-chat       |
+| 2417219 | Member     | Pokpan's Kitchen          | Promotions                 | feature-promotions-2417219 | src/features/promotions       |
+| 2416443 | Member     | Dinie Caffe               | Ratings and Reviews        | feature-ratings-2416443    | /src/features/ratings_reviews |
+| 2410687 | Member     | Mahallah Uthman Cafeteria | Opening Hours and Sold Out | feature-opening            | /src/features/opening         |
 
 When you pick your feature, fill your row like this (no repeats in the group):
 `| 2419247 | Setup lead | Kafe Mahallah Zubair | Ratings | feature-ratings | src/features/ratings |`
