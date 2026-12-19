@@ -1,0 +1,173 @@
+/* Features : Vendor Dashboard · manage the status of the shop's orders
+ Owner : 2416443 @ Dinie */
+
+.db {
+  --db-line: rgba(128, 128, 128, 0.28);
+  --db-soft: rgba(128, 128, 128, 0.08);
+  --db-green: #2e9e5b;
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* ── Header panel ── */
+.db-shop {
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--db-line);
+  border-radius: 16px;
+  background: var(--db-soft);
+}
+
+.db-sub {
+  margin: 0 0 0.15rem;
+  font-size: 0.9rem;
+  opacity: 0.65;
+}
+
+.db-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* ── Orders block ── */
+.db-block {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.db-heading {
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--db-line);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.db .section-title {
+  margin: 1rem 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.db .order-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Cards, with a coloured edge that shows the status ── */
+.db .card {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--db-line);
+  border-left: 5px solid var(--db-line);
+  border-radius: 14px;
+}
+
+.db .card p {
+  margin: 0 0 0.4rem;
+}
+
+.db .card .cart-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.db .card .price {
+  font-weight: 700;
+}
+
+.db .card:has(.order-placed) {
+  border-left-color: #3b82f6;
+}
+.db .card:has(.order-preparing) {
+  border-left-color: #e08a00;
+}
+.db .card:has(.order-ready) {
+  border-left-color: var(--db-green);
+}
+.db .card:has(.order-collected) {
+  border-left-color: #8a8a99;
+}
+.db .card:has(.order-cancelled) {
+  border-left-color: #d64545;
+}
+
+/* ── Status pills ── */
+.db .status {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.12rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c, #8a8a99) 18%, transparent);
+  color: color-mix(in srgb, var(--c, #8a8a99) 65%, currentColor);
+  font-size: 0.82rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.db .order-placed {
+  --c: #3b82f6;
+}
+.db .order-preparing {
+  --c: #e08a00;
+}
+.db .order-ready {
+  --c: var(--db-green);
+}
+.db .order-collected {
+  --c: #8a8a99;
+}
+.db .order-cancelled {
+  --c: #d64545;
+}
+
+/* ── Buttons on cards ── */
+.dash-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.85rem;
+}
+
+.dash-actions > .btn {
+  flex: 1 1 8rem;
+}
+
+/* ── Shop picker (only shown when a vendor owns several shops) ── */
+.db .form {
+  max-width: 30rem;
+}
+
+.db select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.db select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+@media (max-width: 480px) {
+  .db-shop {
+    padding: 1rem;
+  }
+
+  .db-title {
+    font-size: 1.45rem;
+  }
+}
