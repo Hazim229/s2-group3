@@ -32,6 +32,19 @@ function groupByShop(cart) {
   return groups
 }
 
+// The cart can be older than the menu, so read each item again before ordering.
+// Stops the checkout if an item was sold out or taken off the menu since it was added.
+async function checkAvailable(vendorId, lines) {
+  const items = await Promise.all(
+    lines.map((line) => getDoc(doc(db, 'vendors', vendorId, 'menu', line.item.id))),
+  )
+  const missing = lines.filter((line, i) => !items[i].exists() || !items[i].data().available)
+  if (missing.length > 0) {
+    const names = missing.map((line) => line.item.name).join(', ')
+    throw new Error(`Order not placed. No longer available: ${names}. Remove it from your cart and try again.`)
+  }
+}
+
 // Save one order per shop in a single batch, so either all are saved or none.
 // promo (2417219): a promotion the page has just checked on the server, or null.
 // It discounts only the order of its own shop. Returns the new order ids.
@@ -51,6 +64,8 @@ export async function placeOrders({ cart, details, uid, promo = null }) {
   for (const [vendorId, lines] of Object.entries(groups)) {
     const shop = await getDoc(doc(db, 'vendors', vendorId))
     if (!shop.exists()) throw new Error('One of the shops in your cart no longer exists.')
+
+    await checkAvailable(vendorId, lines)
 
     const orderRef = doc(collection(db, 'orders'))
     const orderLines = lines.map((line) => ({

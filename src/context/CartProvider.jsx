@@ -12,18 +12,60 @@ function isSameItem(item, itemId, vendorId) {
   return item.id === itemId && (item.vendorId ?? null) === (vendorId ?? null);
 }
 
+const EMPTY_CART = [];
+
+// Add the lines of `extra` to `base`; the same item from the same shop is counted together.
+function mergeCarts(base, extra) {
+  const merged = [...base];
+  for (const line of extra) {
+    const index = merged.findIndex((l) =>
+      isSameItem(l.item, line.item.id, line.item.vendorId),
+    );
+    if (index === -1) merged.push(line);
+    else merged[index] = { ...merged[index], qty: merged[index].qty + line.qty };
+  }
+  return merged;
+}
+
 // CartProvider owns the cart and shares it with every component below it.
 // The cart stays in localStorage; orders are saved in Firestore (2419247).
 // No more passing cart props through Header, pages and lists (prop drilling).
 export function CartProvider({ children }) {
-  const [cart, setCart] = useLocalStorage("campuseats-cart", []);
+  // One cart per account in this browser: { guest: [...], [uid]: [...] }, so the next
+  // person to log in on the same computer never sees someone else's cart (2419247).
+  const [carts, setCarts] = useLocalStorage("campuseats-carts", {});
   const { user } = useAuth();
+  const uid = user?.uid;
+  const owner = uid ?? "guest";
+  const cart = carts[owner] ?? EMPTY_CART;
+
+  function setCart(next) {
+    setCarts((prev) => {
+      const current = prev[owner] ?? EMPTY_CART;
+      return {
+        ...prev,
+        [owner]: typeof next === "function" ? next(current) : next,
+      };
+    });
+  }
+
+  // What a guest put in the cart moves to their account when they log in.
+  useEffect(() => {
+    if (!uid) return;
+    setCarts((prev) => {
+      if (!prev.guest?.length) return prev;
+      const { guest, ...rest } = prev;
+      return { ...rest, [uid]: mergeCarts(rest[uid] ?? EMPTY_CART, guest) };
+    });
+  }, [uid, setCarts]);
 
   // Orders used to live in localStorage.
   // Clear the old copy because orders are now stored in Firestore.
   useEffect(() => {
     try {
       localStorage.removeItem("campuseats-orders");
+      // The old single cart had no owner, so it is not carried over (2419247).
+      localStorage.removeItem("campuseats-cart");
     } catch {
       // storage blocked: nothing to clear
     }
