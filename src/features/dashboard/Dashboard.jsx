@@ -8,6 +8,8 @@ import { useAuth } from "../../hooks/useAuth.js";
 import { Loading } from "../../components/Status.jsx";
 import { useMyShops } from "../promotions/useMyShops.js";
 import OrderManager from "./OrderManager.jsx";
+import OpeningHours from "../opening/OpeningHours.jsx";
+import SoldOut from "../opening/SoldOut.jsx";
 import "./dashboard.css";
 
 export default function Dashboard() {
@@ -81,6 +83,20 @@ export default function Dashboard() {
           key={`${user.uid}_${selectedShop.id}`}
           shop={selectedShop}
           uid={user.uid}
+        />
+      </div>
+
+      <div className="db-block">
+        <h3 className="db-heading">Opening Hours &amp; Availability</h3>
+        <OpeningHours
+          key={`hours_${selectedShop.id}`}
+          vendorId={selectedShop.id}
+          isVendor={true}
+        />
+        <SoldOut
+          key={`soldout_${selectedShop.id}`}
+          vendorId={selectedShop.id}
+          isVendor={true}
         />
       </div>
     </section>

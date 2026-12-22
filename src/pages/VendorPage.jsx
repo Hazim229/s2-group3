@@ -7,6 +7,8 @@ import { getOrCreateChat } from '../features/order-chat/chatService.js'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import Ratings from '../features/ratings_reviews/Ratings.jsx'
+import OpeningHours from '../features/opening/OpeningHours.jsx'
+import SoldOut from '../features/opening/SoldOut.jsx'
 
 function VendorPage() {
   const { id } = useParams()
@@ -67,6 +69,16 @@ function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
+
+      {/*Render your Opening Hours and Sold Out status*/}
+      <OpeningHours
+        vendorId={id}
+        isVendor={user?.uid === vendor.ownerUid}
+      />
+      <SoldOut
+        vendorId={id}
+        isVendor={user?.uid === vendor.ownerUid}
+      />
 
       <div style={{ margin: '16px 0' }}>
         <button onClick={handleChat} disabled={chatLoading}>
