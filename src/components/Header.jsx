@@ -4,7 +4,6 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { useCart } from "../hooks/useCart.js";
 import { useAuth } from "../hooks/useAuth.js";
-import { useMyShops } from "../features/promotions/useMyShops.js"; //2416443@dinie --dashboard borrow from promotions feature to get all shops for dashboard
 
 function Header() {
   const { count } = useCart();
@@ -48,26 +47,25 @@ function Header() {
           Vendors
         </NavLink>
 
-         {user && role === "student" && (
-          <>
-            <NavLink to="/orders">My Orders</NavLink>
-            <NavLink to="/chats">My Chats</NavLink>
-            <NavLink to="/favourites">Favourites</NavLink>
-            <NavLink to="/cart" className="cart">
-              Cart <span className="badge">{count}</span>
-            </NavLink>
-          </>
-        )}
+        {/* Shopping links are for everyone, whatever their role. Guests are sent to login (2419247) */}
+        <NavLink to="/orders">My Orders</NavLink>
+        {user && <NavLink to="/favourites">Favourites</NavLink>}
+
+        {/* Order chat · 2410509 */}
+        {user && role === "student" && <NavLink to="/chats">My Chats</NavLink>}
 
         {user && role === "vendor" && (
-
           <>
             <NavLink to="/vendor-inbox">Customer Messages</NavLink>
             <NavLink to="/promotions">Promotions</NavLink>
             <NavLink to="/dashboard">Dashboard</NavLink>
           </>
         )}
-        
+
+        <NavLink to="/cart" className="cart">
+          Cart <span className="badge">{count}</span>
+        </NavLink>
+
         {user && (
           <>
             <span className="user-name">
