@@ -6,7 +6,7 @@ import React, { useState, useEffect } from "react";
 import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { db } from "../../firebase";
 
-function Opening({ vendorId, isVendor = false }) {
+function OpeningHours({ vendorId, isVendor = false }) {
   const [hours, setHours] = useState({ open: "08:00", close: "22:00", isClosed: false });
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
