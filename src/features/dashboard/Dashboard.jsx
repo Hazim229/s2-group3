@@ -87,7 +87,7 @@ export default function Dashboard() {
       </div>
 
       <div className="db-block">
-        <h3 className="db-heading">Opening Hours &amp; Availability</h3>
+        
         <OpeningHours
           key={`hours_${selectedShop.id}`}
           vendorId={selectedShop.id}

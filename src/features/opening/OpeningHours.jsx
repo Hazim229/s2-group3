@@ -3,8 +3,8 @@
 // Author: Aizam
 
 import React, { useState, useEffect } from "react";
-import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
-import { db } from "../../firebase";
+import { subscribeOpeningHours, updateOpeningHours } from "./openingService.js";
+import "./opening.css"; // Optional: For styling
 
 function OpeningHours({ vendorId, isVendor = false }) {
   const [hours, setHours] = useState({ open: "08:00", close: "22:00", isClosed: false });
@@ -16,12 +16,8 @@ function OpeningHours({ vendorId, isVendor = false }) {
     if (!vendorId) return;
 
     // 1. Existing listener for opening hours
-    const vendorRef = doc(db, "vendors", vendorId);
-    const unsubscribe = onSnapshot(vendorRef, (snap) => {
-      if (snap.exists()) {
-        const data = snap.data();
-        if (data.openingHours) setHours(data.openingHours);
-      }
+    const unsubscribe = subscribeOpeningHours(vendorId, (data) => {
+      setHours((prev) => ({ ...prev, ...data }));
     });
     return () => unsubscribe();
   }, [vendorId]);
@@ -31,9 +27,7 @@ function OpeningHours({ vendorId, isVendor = false }) {
     setSaving(true);
     setStatusMsg("");
     try {
-      await updateDoc(doc(db, "vendors", vendorId), {
-        openingHours: hours,
-      });
+      await updateOpeningHours(vendorId, hours);
       setStatusMsg("Opening hours updated live.");
     } catch (err) {
       setStatusMsg("Error updating hours: " + err.message);
@@ -43,16 +37,16 @@ function OpeningHours({ vendorId, isVendor = false }) {
   };
 
   return (
-    <div style={{ padding: "1rem", border: "1px solid #ddd", borderRadius: "8px" }}>
-      <h3>Opening Hours &amp; Availability</h3>
+    <div className="opening-card">
+      <h3>Opening Hours</h3>
 
       {/* Live Status Banner for Students & Vendors */}
       <p>
         <strong>Status:</strong>{" "}
         {hours.isClosed ? (
-          <span style={{ color: "red" }}>Closed Now</span>
+          <span className="opening-status-closed">Closed Now</span>
         ) : (
-          <span style={{ color: "green" }}>
+          <span className="opening-status-open">
             Open ({hours.open} - {hours.close})
           </span>
         )}
