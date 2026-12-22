@@ -115,3 +115,9 @@ a.card:hover { border-color: var(--green-light); }
 .status.order-collected { background: #eef0f3; color: var(--muted); }
 .status.order-cancelled { background: #fdecea; color: #b3261e; }
 .order-cancel { width: auto; padding: 0.4rem 1rem; }
+
+/* Phones: let the menu bar wrap instead of running off the screen · 2419247 */
+@media (max-width: 720px) {
+  .header { flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.75rem 1rem; }
+  .nav { flex-wrap: wrap; gap: 0.5rem 1rem; }
+}
