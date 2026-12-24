@@ -12,6 +12,7 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import SeedPage from "./pages/SeedPage.jsx";
 import ChatPage from "./features/order-chat/ChatPage.jsx";
+import OrderChatPage from "./features/order-chat/OrderChatPage.jsx";
 import ChatInbox from "./features/order-chat/ChatInbox.jsx";
 import VendorInbox from "./features/order-chat/VendorInbox.jsx";
 import FavouritesPage from "./features/favourites/FavouritesPage.jsx"; // Favourites · 2419247
@@ -36,6 +37,7 @@ function App() {
                 <Route path="chat/:chatId" element={<ChatPage />} />
                 <Route path="chats" element={<ChatInbox />} />
                 <Route path="vendor-inbox" element={<VendorInbox />} />
+                <Route path="orders/:orderId/chat" element={<OrderChatPage />} />
                 <Route path="favourites" element={<FavouritesPage />} />
                 <Route path="promotions" element={<Promotions />} />
                 <Route path="dashboard" element={<Dashboard />} />
