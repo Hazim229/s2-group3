@@ -1,8 +1,11 @@
+
 // Feature: Base · My orders from Firestore
 // Owner: 2419247
 // Promotions integration: 2417219 (promotion, subtotal and discount lines)
 // Feature: Ratings and Reviews · Review button on collected orders
 //co Owner : 2416443 @ Dinie
+// Order Chat integration: 2410509 · Chat about individual orders
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
@@ -110,6 +113,7 @@ function OrdersPage() {
               <p className="muted">
                 {order.lines.map((l) => `${l.qty}× ${l.name}`).join(", ")}
               </p>
+
               {/* Promotions · 2417219: older orders have no promotion fields and skip this. */}
               {order.promotion && (
                 <>
@@ -129,7 +133,23 @@ function OrdersPage() {
                   )}
                 </>
               )}
+
               <p className="price">RM {Number(order.total).toFixed(2)}</p>
+
+              {/* Order Chat · 2410509: compact button for this order's conversation. */}
+              <Link
+                to={`/orders/${order.id}/chat`}
+                className="btn btn-outline"
+                style={{
+                  display: "inline-block",
+                  padding: "6px 12px",
+                  fontSize: "13px",
+                  marginTop: "8px",
+                }}
+              >
+                Chat about this order
+              </Link>
+
               {order.status === "placed" && (
                 <button
                   type="button"

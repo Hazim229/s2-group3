@@ -2,6 +2,8 @@
 // Owner : 2416443 @ Dinie
 //Function : Allows vendors to view and manage their shop's orders, including updating order statuses and viewing order details.
 // the dashboard is needed because the order management is not available in the public shop page, and vendors need a private interface to manage their orders.
+// Order Chat integration: 2410509 · Vendor order conversation access
+
 import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../../hooks/useAuth.js";
