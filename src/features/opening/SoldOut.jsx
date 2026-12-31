@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { subscribeMenuAvailability, toggleItemAvailable } from "./openingService.js";
 import "./opening.css";
 
-export default function SoldOut({ vendorId, isVendor = false }) {
+function SoldOut({ vendorId, isVendor = false }) {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
@@ -54,3 +54,4 @@ export default function SoldOut({ vendorId, isVendor = false }) {
     </div>
   );
 }
+export default SoldOut;
