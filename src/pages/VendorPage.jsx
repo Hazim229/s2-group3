@@ -1,4 +1,3 @@
-
 import { Link, useParams, useNavigate } from 'react-router'
 import { useState } from 'react'
 import { useVendor } from '../hooks/useVendor.js'
@@ -9,6 +8,7 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 import Ratings from '../features/ratings_reviews/Ratings.jsx'
 import OpeningHours from '../features/opening/OpeningHours.jsx'
 import SoldOut from '../features/opening/SoldOut.jsx'
+import { isShopOpenNow } from '../features/opening/openingService.js'
 
 function VendorPage() {
   const { id } = useParams()
@@ -18,9 +18,6 @@ function VendorPage() {
 
   const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState('')
-
-  const isSoldOut = item.available === false;
-  const disabled = isSoldOut || !openNow;
 
   async function handleChat() {
     if (!user) {
@@ -62,6 +59,8 @@ function VendorPage() {
     )
   }
 
+  const openNow = isShopOpenNow(vendor.openingHours)
+
   return (
     <section>
       <p>
@@ -82,12 +81,6 @@ function VendorPage() {
         vendorId={id}
         isVendor={user?.uid === vendor.ownerUid}
       />
-      <button
-        disabled={disabled}
-         onClick={() => addToCart(item)}
-      >
-        {!openNow ? "Shop Closed" : isSoldOut ? "Sold Out" : "Add to cart"}
-      </button>
 
       <div style={{ margin: '16px 0' }}>
         <button onClick={handleChat} disabled={chatLoading}>
@@ -97,7 +90,7 @@ function VendorPage() {
         {chatError && <p role="alert">{chatError}</p>}
       </div>
 
-      <MenuList items={menu} />
+      <MenuList items={menu} isShopOpen={openNow} />
 
       <Ratings vendorId={id} />
     </section>
