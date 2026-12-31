@@ -1,36 +1,43 @@
-// Feature: Opening hours 
+// Feature: Opening hours
 // Matric: 2410687
 // Author: Aizam
 
-import React, { useState, useEffect } from "react";
-import { subscribeOpeningHours, updateOpeningHours } from "./openingService.js";
-import "./opening.css"; // Optional: For styling
+import { useEffect, useState } from "react";
+import {
+  DEFAULT_HOURS,
+  isShopOpenNow,
+  subscribeOpeningHours,
+  updateOpeningHours,
+} from "./openingService.js";
+import "./opening.css";
 
-function OpeningHours({ vendorId, isVendor = false }) {
-  const [hours, setHours] = useState({ open: "08:00", close: "22:00", isClosed: false });
+export default function OpeningHours({ vendorId, isVendor = false }) {
+  const [hours, setHours] = useState(DEFAULT_HOURS);
+  const [now, setNow] = useState(() => new Date());
   const [saving, setSaving] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("");
 
-  // Listen live to vendor opening hours
   useEffect(() => {
     if (!vendorId) return;
-
-    // 1. Existing listener for opening hours
     const unsubscribe = subscribeOpeningHours(vendorId, (data) => {
       setHours((prev) => ({ ...prev, ...data }));
     });
     return () => unsubscribe();
   }, [vendorId]);
 
-  const handleSaveHours = async (e) => {
+  // Re-check the clock every 30 seconds so Open/Closed stays accurate
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const openNow = isShopOpenNow(hours, now);
+
+  const handleSave = async (e) => {
     e.preventDefault();
+    if (!vendorId) return;
     setSaving(true);
-    setStatusMsg("");
     try {
       await updateOpeningHours(vendorId, hours);
-      setStatusMsg("Opening hours updated live.");
-    } catch (err) {
-      setStatusMsg("Error updating hours: " + err.message);
     } finally {
       setSaving(false);
     }
@@ -38,55 +45,52 @@ function OpeningHours({ vendorId, isVendor = false }) {
 
   return (
     <div className="opening-card">
-      <h3>Opening Hours</h3>
+      <div className="opening-header">
+        <h3>Opening Hours</h3>
+        <span className={`status-badge ${openNow ? "open" : "closed"}`}>
+          {openNow ? "Open" : "Closed"} ({hours.openTime} - {hours.closeTime})
+        </span>
+      </div>
 
-      {/* Live Status Banner for Students & Vendors */}
-      <p>
-        <strong>Status:</strong>{" "}
-        {hours.isClosed ? (
-          <span className="opening-status-closed">Closed Now</span>
-        ) : (
-          <span className="opening-status-open">
-            Open ({hours.open} - {hours.close})
-          </span>
-        )}
-      </p>
-
-      {/* Vendor Controls to Edit Opening Hours */}
-      {isVendor && (
-        <form onSubmit={handleSaveHours} style={{ marginBottom: "1rem" }}>
-          <label style={{ marginRight: "8px" }}>
-            Open:{" "}
-            <input
-              type="time"
-              value={hours.open}
-              onChange={(e) => setHours({ ...hours, open: e.target.value })}
-            />
-          </label>
-          <label style={{ marginRight: "8px" }}>
-            Close:{" "}
-            <input
-              type="time"
-              value={hours.close}
-              onChange={(e) => setHours({ ...hours, close: e.target.value })}
-            />
-          </label>
-          <label style={{ marginRight: "8px" }}>
+      {isVendor ? (
+        <form className="opening-form" onSubmit={handleSave}>
+          <label className="toggle-row">
             <input
               type="checkbox"
-              checked={hours.isClosed}
-              onChange={(e) => setHours({ ...hours, isClosed: e.target.checked })}
-            />{" "}
-            Temporarily Closed
+              checked={Boolean(hours.isOpen)}
+              onChange={(e) => setHours({ ...hours, isOpen: e.target.checked })}
+            />
+            <span>Store is open (uncheck to force close)</span>
           </label>
+
+          <div className="time-row">
+            <label>
+              Open
+              <input
+                type="time"
+                value={hours.openTime}
+                onChange={(e) => setHours({ ...hours, openTime: e.target.value })}
+              />
+            </label>
+            <label>
+              Close
+              <input
+                type="time"
+                value={hours.closeTime}
+                onChange={(e) => setHours({ ...hours, closeTime: e.target.value })}
+              />
+            </label>
+          </div>
+
           <button type="submit" disabled={saving}>
             {saving ? "Saving..." : "Save Hours"}
           </button>
         </form>
+      ) : (
+        <p className="opening-text">
+          Daily: {hours.openTime} - {hours.closeTime}
+        </p>
       )}
-
-      {statusMsg && <p>{statusMsg}</p>}
     </div>
   );
 }
-export default OpeningHours;

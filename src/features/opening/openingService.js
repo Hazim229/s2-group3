@@ -5,6 +5,32 @@
 import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { db } from "../../firebase";
 
+export const DEFAULT_HOURS = {
+  isOpen: true,
+  openTime: "08:00",
+  closeTime: "22:00",
+};
+
+// Shared helper so OpeningHours, Home card, and Checkout all use the exact same logic
+export function isShopOpenNow(hours, now = new Date()) {
+  if (!hours || hours.isOpen === false) return false;
+  if (!hours.openTime || !hours.closeTime) return Boolean(hours.isOpen);
+
+  const [openH, openM] = hours.openTime.split(":").map(Number);
+  const [closeH, closeM] = hours.closeTime.split(":").map(Number);
+
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+  const openMins = openH * 60 + openM;
+  const closeMins = closeH * 60 + closeM;
+
+  // Normal daytime schedule (e.g., 08:00 - 22:00)
+  if (openMins <= closeMins) {
+    return currentMins >= openMins && currentMins < closeMins;
+  }
+  // Overnight schedule (e.g., 18:00 - 02:00)
+  return currentMins >= openMins || currentMins < closeMins;
+}
+
 export function subscribeOpeningHours(vendorId, callback) {
   const vendorRef = doc(db, "vendors", vendorId);
   return onSnapshot(vendorRef, (snap) => {
@@ -27,8 +53,9 @@ export function subscribeMenuAvailability(vendorId, callback) {
   });
 }
 
-export function toggleItemSoldOut(vendorId, itemId, currentSoldOut) {
+// Updates `available` so menu and checkout stay in sync
+export function toggleItemAvailable(vendorId, itemId, currentlyAvailable) {
   return updateDoc(doc(db, "vendors", vendorId, "menu", itemId), {
-    soldOut: !currentSoldOut,
+    available: !currentlyAvailable,
   });
 }

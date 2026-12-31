@@ -19,6 +19,9 @@ function VendorPage() {
   const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState('')
 
+  const isSoldOut = item.available === false;
+  const disabled = isSoldOut || !openNow;
+
   async function handleChat() {
     if (!user) {
       navigate('/login')
@@ -79,6 +82,12 @@ function VendorPage() {
         vendorId={id}
         isVendor={user?.uid === vendor.ownerUid}
       />
+      <button
+        disabled={disabled}
+         onClick={() => addToCart(item)}
+      >
+        {!openNow ? "Shop Closed" : isSoldOut ? "Sold Out" : "Add to cart"}
+      </button>
 
       <div style={{ margin: '16px 0' }}>
         <button onClick={handleChat} disabled={chatLoading}>

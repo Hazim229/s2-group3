@@ -1,58 +1,56 @@
-// Feature: Sold out status
+// Feature: Sold out menu items
 // Matric: 2410687
 // Author: Aizam
 
-import React, { useState, useEffect } from "react";
-import { subscribeMenuAvailability, toggleItemSoldOut } from "./openingService.js";
+import { useEffect, useState } from "react";
+import { subscribeMenuAvailability, toggleItemAvailable } from "./openingService.js";
 import "./opening.css";
 
-function SoldOut({ vendorId, isVendor = false }) {
+export default function SoldOut({ vendorId, isVendor = false }) {
   const [items, setItems] = useState([]);
-  const [statusMsg, setStatusMsg] = useState("");
 
   useEffect(() => {
     if (!vendorId) return;
-    const unsubMenu = subscribeMenuAvailability(vendorId, setItems);
-    return () => unsubMenu();
+    const unsubscribe = subscribeMenuAvailability(vendorId, setItems);
+    return () => unsubscribe();
   }, [vendorId]);
 
-  const toggleSoldOut = async (item) => {
-    setStatusMsg("");
-    try {
-      await toggleItemSoldOut(vendorId, item.id, item.soldOut);
-    } catch (err) {
-      setStatusMsg("Error updating item status: " + err.message);
-    }
+  const handleToggle = async (item) => {
+    if (!vendorId) return;
+    const currentlyAvailable = item.available !== false;
+    await toggleItemAvailable(vendorId, item.id, currentlyAvailable);
   };
 
   return (
     <div className="opening-card">
       <h3>Menu Availability</h3>
       {items.length === 0 ? (
-        <p>No menu items listed yet.</p>
+        <p className="opening-text">No menu items found.</p>
       ) : (
-        <ul>
-          {items.map((item) => (
-            <li key={item.id} style={{ marginBottom: "6px" }}>
-              <span className={item.soldOut ? "sold-out-text" : undefined}>
-                {item.name}
-              </span>{" "}
-              {item.soldOut && <strong className="sold-out-badge">[SOLD OUT]</strong>}
-              {isVendor && (
-                <button
-                  type="button"
-                  onClick={() => toggleSoldOut(item)}
-                  style={{ marginLeft: "10px" }}
-                >
-                  {item.soldOut ? "Mark Available" : "Mark Sold Out"}
-                </button>
-              )}
-            </li>
-          ))}
+        <ul className="soldout-list">
+          {items.map((item) => {
+            const isAvailable = item.available !== false;
+            return (
+              <li key={item.id} className="soldout-item">
+                <span className={!isAvailable ? "item-soldout" : ""}>
+                  {item.name}
+                </span>
+                {isVendor ? (
+                  <button
+                    type="button"
+                    className={!isAvailable ? "btn-restore" : "btn-soldout"}
+                    onClick={() => handleToggle(item)}
+                  >
+                    {isAvailable ? "Mark Sold Out" : "Mark Available"}
+                  </button>
+                ) : (
+                  !isAvailable && <span className="status-badge closed">Sold Out</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
-      {statusMsg && <p>{statusMsg}</p>}
     </div>
   );
 }
-export default SoldOut;
