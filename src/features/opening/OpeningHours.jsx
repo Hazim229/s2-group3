@@ -11,7 +11,7 @@ import {
 } from "./openingService.js";
 import "./opening.css";
 
-export default function OpeningHours({ vendorId, isVendor = false }) {
+function OpeningHours({ vendorId, isVendor = false }) {
   const [hours, setHours] = useState(DEFAULT_HOURS);
   const [now, setNow] = useState(() => new Date());
   const [saving, setSaving] = useState(false);
@@ -43,6 +43,19 @@ export default function OpeningHours({ vendorId, isVendor = false }) {
     }
   };
 
+  async function handleToggle(nextIsOpen) {
+    if (!vendorId) return;
+    const previous = hours;
+    const updated = { ...hours, isOpen: nextIsOpen };
+    setHours(updated);
+    try {
+      await updateOpeningHours(vendorId, updated);
+    } catch (err) {
+      console.error("Failed to update shop status:", err);
+      setHours(previous);
+    }
+  }
+
   return (
     <div className="opening-card">
       <div className="opening-header">
@@ -54,14 +67,24 @@ export default function OpeningHours({ vendorId, isVendor = false }) {
 
       {isVendor ? (
         <form className="opening-form" onSubmit={handleSave}>
-          <label className="toggle-row">
-            <input
-              type="checkbox"
-              checked={Boolean(hours.isOpen)}
-              onChange={(e) => setHours({ ...hours, isOpen: e.target.checked })}
-            />
-            <span>Store is open (uncheck to force close)</span>
-          </label>
+          <div className="opening-toggle-buttons" style={{ display: "flex", gap: "8px", marginBottom: "12px" }}>
+            <button
+              type="button"
+              className="btn"
+              disabled={hours.isOpen}
+              onClick={() => handleToggle(true)}
+            >
+              Open Shop
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={!hours.isOpen}
+              onClick={() => handleToggle(false)}
+            >
+              Close Shop
+            </button>
+          </div>
 
           <div className="time-row">
             <label>
@@ -94,3 +117,5 @@ export default function OpeningHours({ vendorId, isVendor = false }) {
     </div>
   );
 }
+
+export default OpeningHours;
