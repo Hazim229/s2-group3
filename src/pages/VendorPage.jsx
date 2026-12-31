@@ -8,7 +8,7 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 import Ratings from '../features/ratings_reviews/Ratings.jsx'
 import OpeningHours from '../features/opening/OpeningHours.jsx'
 import SoldOut from '../features/opening/SoldOut.jsx'
-import { isShopOpenNow } from '../features/opening/openingService.js'
+import { isShopOpenNow, DEFAULT_HOURS } from '../features/opening/openingService.js'
 
 function VendorPage() {
   const { id } = useParams()
@@ -59,7 +59,9 @@ function VendorPage() {
     )
   }
 
-  const openNow = isShopOpenNow(vendor.openingHours)
+  const hours = vendor.openingHours || DEFAULT_HOURS
+  const hoursText = `${hours.openTime} - ${hours.closeTime}`
+  const openNow = isShopOpenNow(hours)
 
   return (
     <section>
@@ -69,7 +71,7 @@ function VendorPage() {
 
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">
-        {vendor.location} · {vendor.openHours}
+        {vendor.location} · {hoursText} · {openNow ? 'Open now' : 'Closed'}
       </p>
 
       {/*Render your Opening Hours and Sold Out status*/}
