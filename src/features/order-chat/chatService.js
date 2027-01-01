@@ -1,3 +1,4 @@
+
 // Feature: order-chat
 // Owner: 2410509
 
@@ -10,7 +11,6 @@ import {
   where,
   orderBy,
   serverTimestamp,
-  setDoc,
   writeBatch,
 } from 'firebase/firestore'
 
@@ -20,39 +20,18 @@ function createChatId(customerId, vendorId) {
   return `${customerId}_${vendorId}`
 }
 
-export async function getOrCreateChat(
-  customerId,
-  vendorId,
-  customerName,
-  vendorUid,
+// Send a message and create the conversation only when necessary.
+export async function sendMessage(
+  chatId,
+  senderId,
+  text,
+  customerName = 'Student',
 ) {
-  if (!vendorUid) {
-    throw new Error('Vendor account information is missing.')
-  }
-
-  const chatId = createChatId(customerId, vendorId)
-  const chatRef = doc(db, 'chats', chatId)
-  const chatSnap = await getDoc(chatRef)
-
-  if (chatSnap.exists()) {
-    return chatId
-  }
-
-  await setDoc(chatRef, {
-    customerId,
-    customerName: customerName || 'Student',
-    vendorId,
-    vendorUid,
-    lastMessage: '',
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  })
-
-  return chatId
-}
-
-export async function sendMessage(chatId, senderId, text) {
   const message = text.trim()
+
+  if (!senderId) {
+    throw new Error('Sender information is missing.')
+  }
 
   if (!message) {
     throw new Error('Message cannot be empty.')
@@ -63,19 +42,69 @@ export async function sendMessage(chatId, senderId, text) {
   }
 
   const chatRef = doc(db, 'chats', chatId)
+  const chatSnap = await getDoc(chatRef)
+
   const messageRef = doc(collection(chatRef, 'messages'))
   const batch = writeBatch(db)
 
-  batch.set(messageRef, {
-    senderId,
-    text: message,
-    createdAt: serverTimestamp(),
-  })
+  if (chatSnap.exists()) {
+    // Existing conversation: add message and update its summary.
+    batch.set(messageRef, {
+      senderId,
+      text: message,
+      createdAt: serverTimestamp(),
+    })
 
-  batch.update(chatRef, {
-    lastMessage: message,
-    updatedAt: serverTimestamp(),
-  })
+    batch.update(chatRef, {
+      lastMessage: message,
+      updatedAt: serverTimestamp(),
+    })
+  } else {
+    // New conversation: only the customer can start it.
+    const customerPrefix = `${senderId}_`
+
+    if (!chatId.startsWith(customerPrefix)) {
+      throw new Error(
+        'A conversation must be started by the customer.',
+      )
+    }
+
+    const vendorId = chatId.slice(customerPrefix.length)
+
+    if (!vendorId) {
+      throw new Error('Vendor information is missing.')
+    }
+
+    const vendorRef = doc(db, 'vendors', vendorId)
+    const vendorSnap = await getDoc(vendorRef)
+
+    if (!vendorSnap.exists()) {
+      throw new Error('Vendor not found.')
+    }
+
+    const vendor = vendorSnap.data()
+
+    if (!vendor.ownerUid || vendor.ownerUid === senderId) {
+      throw new Error('Invalid vendor account information.')
+    }
+
+    // Create the conversation and first message in one batch.
+    batch.set(chatRef, {
+      customerId: senderId,
+      customerName: customerName || 'Student',
+      vendorId,
+      vendorUid: vendor.ownerUid,
+      lastMessage: message,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    })
+
+    batch.set(messageRef, {
+      senderId,
+      text: message,
+      createdAt: serverTimestamp(),
+    })
+  }
 
   await batch.commit()
 }
