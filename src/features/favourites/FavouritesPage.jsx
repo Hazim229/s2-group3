@@ -11,7 +11,7 @@ import './favourites.css'
 
 function FavouritesPage() {
   const { favourites, loading, error, toggle } = useFavourites()
-  const { shopName, menuItem } = useFavouriteDetails(favourites)
+  const { shopName, shopOpen, menuItem } = useFavouriteDetails(favourites)
   const { addToCart } = useCart()
 
   if (loading) return <Loading />
@@ -31,6 +31,7 @@ function FavouritesPage() {
               key={fav.id}
               fav={fav}
               shop={shopName(fav) || fav.vendorId}
+              open={shopOpen(fav)}
               item={menuItem(fav)}
               onAdd={addToCart}
               onRemove={toggle}
@@ -43,10 +44,11 @@ function FavouritesPage() {
 }
 
 // item: the live menu item (undefined while loading, null if it was taken off the menu).
-function FavouriteRow({ fav, shop, item, onAdd, onRemove }) {
+// open: whether the shop is open now (undefined while loading).
+function FavouriteRow({ fav, shop, open, item, onAdd, onRemove }) {
   const gone = item === null
   const soldOut = Boolean(item) && item.available === false
-  const canAdd = Boolean(item) && !soldOut
+  const canAdd = Boolean(item) && !soldOut && open === true
   const price = Number(item?.price ?? fav.price)
   const category = item?.category || fav.category
 
@@ -55,6 +57,7 @@ function FavouriteRow({ fav, shop, item, onAdd, onRemove }) {
 
   let addLabel = 'Add to cart'
   if (soldOut) addLabel = 'Sold out'
+  if (open === false) addLabel = 'Shop closed'
   if (gone) addLabel = 'Unavailable'
 
   return (
