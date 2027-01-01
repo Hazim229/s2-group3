@@ -1,6 +1,6 @@
+
 // Feature: order-chat
 // Owner: 2410509
-
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -11,6 +11,39 @@ import {
   sendOrderMessage,
   subscribeToOrderMessages,
 } from './orderChatService.js'
+
+function formatDate(timestamp) {
+  if (!timestamp?.toDate) return ''
+
+  const date = timestamp.toDate()
+  const today = new Date()
+  const yesterday = new Date()
+  yesterday.setDate(today.getDate() - 1)
+
+  const isSameDay = (first, second) =>
+    first.getFullYear() === second.getFullYear() &&
+    first.getMonth() === second.getMonth() &&
+    first.getDate() === second.getDate()
+
+  if (isSameDay(date, today)) return 'Today'
+  if (isSameDay(date, yesterday)) return 'Yesterday'
+
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+function formatTime(timestamp) {
+  if (!timestamp?.toDate) return ''
+
+  return timestamp.toDate().toLocaleTimeString('en-MY', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
+}
 
 function OrderChatPage() {
   const { orderId } = useParams()
@@ -132,29 +165,70 @@ function OrderChatPage() {
           </p>
         )}
 
-        {messages.map((item) => {
+        {messages.map((item, index) => {
           const ownMessage = item.senderId === user?.uid
 
+          const currentDate = formatDate(item.createdAt)
+          const previousDate = index > 0
+            ? formatDate(messages[index - 1].createdAt)
+            : ''
+
+          const showDate = currentDate && currentDate !== previousDate
+
           return (
-            <div
-              key={item.id}
-              style={{
-                display: 'flex',
-                justifyContent: ownMessage ? 'flex-end' : 'flex-start',
-                marginBottom: '12px',
-              }}
-            >
+            <div key={item.id}>
+              {showDate && (
+                <div style={{ textAlign: 'center', margin: '12px 0' }}>
+                  <span
+                    style={{
+                      background: '#e5e7eb',
+                      padding: '5px 12px',
+                      borderRadius: '12px',
+                      fontSize: '12px',
+                      color: '#555',
+                    }}
+                  >
+                    {currentDate}
+                  </span>
+                </div>
+              )}
+
               <div
                 style={{
-                  background: ownMessage ? '#d1fae5' : '#f1f1f1',
-                  padding: '10px 14px',
-                  borderRadius: '12px',
-                  maxWidth: '75%',
-                  overflowWrap: 'anywhere',
+                  display: 'flex',
+                  justifyContent: ownMessage ? 'flex-end' : 'flex-start',
+                  marginBottom: '12px',
                 }}
               >
-                <p style={{ margin: 0 }}>{item.text}</p>
-                <small>{ownMessage ? 'You' : 'Other participant'}</small>
+                <div
+                  style={{
+                    background: ownMessage ? '#d1fae5' : '#f1f1f1',
+                    padding: '10px 14px',
+                    borderRadius: '12px',
+                    maxWidth: '75%',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  <p style={{ margin: 0 }}>{item.text}</p>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                      marginTop: '5px',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <small style={{ color: '#6b7280' }}>
+                      {ownMessage ? 'You' : 'Other participant'}
+                    </small>
+
+                    <small style={{ color: '#6b7280' }}>
+                      {formatTime(item.createdAt)}
+                    </small>
+                  </div>
+                </div>
               </div>
             </div>
           )
