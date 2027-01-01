@@ -7,9 +7,12 @@ import { useEffect, useState } from 'react'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../../firebase.js'
 import { useVendors } from '../../hooks/useVendors.js'
+import { useNow } from '../../hooks/useNow.js'
+import { DEFAULT_HOURS, isShopOpenNow } from '../opening/openingService.js' // Opening hours · 2410687
 
 export function useFavouriteDetails(favourites) {
   const { vendors } = useVendors()
+  const now = useNow()
   const [items, setItems] = useState({}) // favourite id -> menu item data, or null if removed
 
   // Only re-read when the set of saved items changes, not on every snapshot.
@@ -36,9 +39,14 @@ export function useFavouriteDetails(favourites) {
   }, [key])
 
   const shopNames = Object.fromEntries(vendors.map((v) => [v.id, v.name]))
+  const shopsOpen = Object.fromEntries(
+    vendors.map((v) => [v.id, isShopOpenNow(v.openingHours || DEFAULT_HOURS, now)]),
+  )
 
   return {
     shopName: (fav) => shopNames[fav.vendorId],
+    // undefined = still loading
+    shopOpen: (fav) => shopsOpen[fav.vendorId],
     // undefined = still loading, null = no longer on the menu
     menuItem: (fav) => items[fav.id],
   }
