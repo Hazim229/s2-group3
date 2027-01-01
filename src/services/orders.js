@@ -15,6 +15,7 @@
 import { collection, doc, getDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { calculateCheckout } from '../features/promotions/promoLogic.js'
+import { DEFAULT_HOURS, isShopOpenNow } from '../features/opening/openingService.js' // Opening hours · 2410687
 
 export const ORDER_STATUSES = ['placed', 'preparing', 'ready', 'collected', 'cancelled']
 
@@ -30,6 +31,23 @@ function groupByShop(cart) {
     groups[vendorId].push(line)
   }
   return groups
+}
+
+// An item can stay in the cart after its shop closes, so check the shop again before ordering.
+// The pickup time must also be inside the shop's hours.
+function checkOpen(shop, pickupTime) {
+  const hours = shop.openingHours || DEFAULT_HOURS
+  if (!isShopOpenNow(hours)) {
+    throw new Error(`Order not placed. ${shop.name} is closed right now. Remove its items or try again when it opens.`)
+  }
+  const pickup = new Date()
+  const [hour, minute] = pickupTime.split(':').map(Number)
+  pickup.setHours(hour, minute, 0, 0)
+  if (!isShopOpenNow(hours, pickup)) {
+    throw new Error(
+      `Order not placed. ${shop.name} is open ${hours.openTime} - ${hours.closeTime}. Choose a pickup time in those hours.`,
+    )
+  }
 }
 
 // The cart can be older than the menu, so read each item again before ordering.
@@ -65,6 +83,7 @@ export async function placeOrders({ cart, details, uid, promo = null }) {
     const shop = await getDoc(doc(db, 'vendors', vendorId))
     if (!shop.exists()) throw new Error('One of the shops in your cart no longer exists.')
 
+    checkOpen(shop.data(), details.pickupTime)
     await checkAvailable(vendorId, lines)
 
     const orderRef = doc(collection(db, 'orders'))
