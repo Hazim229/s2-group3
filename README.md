@@ -11,6 +11,8 @@
 When you pick your feature, fill your row like this (no repeats in the group):
 `| 2419247 | Setup lead | Kafe Mahallah Zubair | Ratings | feature-ratings | src/features/ratings |`
 
+**Live app:** https://s2-group3.web.app
+
 One CampusEats app with every member's shop, built together on GitHub and deployed on one
 Firebase project (Spark plan). Base app: Week 5 starter (BICS 3301).
 
