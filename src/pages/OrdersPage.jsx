@@ -136,15 +136,18 @@ function OrdersPage() {
 
               <p className="price">RM {Number(order.total).toFixed(2)}</p>
 
-              {/* Order Chat · 2410509: compact button for this order's conversation. */}
+              {/* Order Chat · 2410509: compact green button for this order's conversation. */}
               <Link
                 to={`/orders/${order.id}/chat`}
                 className="btn btn-outline"
                 style={{
-                  display: "inline-block",
+                  display: "inline-flex",
+                  width: "fit-content",
                   padding: "6px 12px",
                   fontSize: "13px",
                   marginTop: "8px",
+                  alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
                 Chat about this order

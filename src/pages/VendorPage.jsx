@@ -1,8 +1,8 @@
+
 import { Link, useParams, useNavigate } from 'react-router'
 import { useState } from 'react'
 import { useVendor } from '../hooks/useVendor.js'
 import { useAuth } from '../hooks/useAuth.js'
-import { getOrCreateChat } from '../features/order-chat/chatService.js'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import Ratings from '../features/ratings_reviews/Ratings.jsx'
@@ -16,7 +16,6 @@ function VendorPage() {
   const { user } = useAuth()
   const { vendor, menu, loading, error, reload } = useVendor(id)
 
-  const [chatLoading, setChatLoading] = useState(false)
   const [chatError, setChatError] = useState('')
   // Opening hours · Owner: 2410687: re-check clock every 30s so status and menu buttons stay in sync.
   const [now, setNow] = useState(() => new Date())
@@ -26,29 +25,17 @@ function VendorPage() {
     return () => clearInterval(timer)
   }, [])
 
-  async function handleChat() {
+  function handleChat() {
     if (!user) {
       navigate('/login')
       return
     }
 
-    try {
-      setChatLoading(true)
-      setChatError('')
+    setChatError('')
 
-      const chatId = await getOrCreateChat(
-        user.uid,
-        id,
-        user.displayName || 'Student',
-        vendor.ownerUid
-      )
-
-      navigate(`/chat/${chatId}`)
-    } catch (err) {
-      setChatError(err.message)
-    } finally {
-      setChatLoading(false)
-    }
+    // Order Chat · 2410509: navigate without creating an empty chat.
+    const chatId = `${user.uid}_${id}`
+    navigate(`/chat/${chatId}`)
   }
 
   if (loading) return <Loading />
@@ -92,8 +79,8 @@ function VendorPage() {
       />
 
       <div style={{ margin: '16px 0' }}>
-        <button onClick={handleChat} disabled={chatLoading}>
-          {chatLoading ? 'Opening chat...' : 'Chat with Vendor'}
+        <button onClick={handleChat}>
+          Chat with Vendor
         </button>
 
         {chatError && <p role="alert">{chatError}</p>}

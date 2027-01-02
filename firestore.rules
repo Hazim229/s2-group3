@@ -169,83 +169,116 @@ service cloud.firestore {
     // Only the relevant student and shop owner can access their conversations.
 
     // ── General Chat · owner 2410509 ──
-    match /chats/{chatId} {
-      function isStudent() {
-        return signedIn() && role() == 'student';
-      }
-
-      function ownsShop(shopId) {
-        return isVendor()
-          && get(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid == request.auth.uid;
-      }
-
-      // The student whose uid starts the chat id, or the owner of the chat's shop.
-      allow get: if signedIn()
-                 && (chatId.matches('^' + request.auth.uid + '_.*')
-                     || (resource != null && ownsShop(resource.data.vendorId)));
-
-      // Inbox queries must filter by customerId or vendorUid.
-      allow list: if signedIn()
-                  && (resource.data.customerId == request.auth.uid
-                      || resource.data.vendorUid == request.auth.uid);
-
-      // Only a student starts a chat, with a shop that exists, under their own id.
-      allow create: if isStudent()
-                    && request.resource.data.keys().hasOnly([
-                      'customerId', 'customerName', 'vendorId',
-                      'vendorUid', 'lastMessage', 'createdAt', 'updatedAt'
-                    ])
-                    && request.resource.data.customerId == request.auth.uid
-                    && request.resource.data.customerName is string
-                    && request.resource.data.customerName.size() <= 60
-                    && request.resource.data.vendorId is string
-                    && request.resource.data.vendorUid is string
-                    && exists(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId))
-                    && get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerUid
-                       == request.resource.data.vendorUid
-                    && request.resource.data.vendorUid != request.auth.uid
-                    && chatId == request.auth.uid + '_' + request.resource.data.vendorId
-                    && request.resource.data.lastMessage == ''
-                    && request.resource.data.createdAt == request.time
-                    && request.resource.data.updatedAt == request.time;
-
-      // Either side may update only the summary shown in the inbox.
-      allow update: if signedIn()
-                    && (resource.data.customerId == request.auth.uid
-                        || ownsShop(resource.data.vendorId))
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                      'lastMessage', 'updatedAt'
-                    ])
-                    && request.resource.data.lastMessage is string
-                    && request.resource.data.lastMessage.size() <= 2000
-                    && request.resource.data.updatedAt == request.time;
-
-      allow delete: if false;
-
-      // General Chat messages.
-      match /messages/{messageId} {
-        function chatParticipant() {
-          let chat = get(/databases/$(database)/documents/chats/$(chatId)).data;
-          return signedIn()
-            && (chat.customerId == request.auth.uid
-                || ownsShop(chat.vendorId));
+        match /chats/{chatId} {
+        function isStudent() {
+          return signedIn() && role() == 'student';
         }
 
-        allow read: if chatParticipant();
+        function ownsShop(shopId) {
+          return isVendor()
+            && get(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid
+              == request.auth.uid;
+        }
 
-        allow create: if chatParticipant()
+        // The student whose uid starts the chat id, or the shop owner.
+        allow get: if signedIn()
+                  && (
+                    chatId.matches('^' + request.auth.uid + '_.*')
+                    || (resource != null && ownsShop(resource.data.vendorId))
+                  );
+
+        // Inbox queries must filter by customerId or vendorUid.
+        allow list: if signedIn()
+                    && (
+                      resource.data.customerId == request.auth.uid
+                      || resource.data.vendorUid == request.auth.uid
+                    );
+
+        // New conversations must contain the first actual message.
+        allow create: if isStudent()
                       && request.resource.data.keys().hasOnly([
-                        'senderId', 'text', 'createdAt'
+                        'customerId', 'customerName', 'vendorId',
+                        'vendorUid', 'lastMessage', 'createdAt', 'updatedAt'
                       ])
-                      && request.resource.data.senderId == request.auth.uid
-                      && request.resource.data.text is string
-                      && request.resource.data.text.size() > 0
-                      && request.resource.data.text.size() <= 2000
-                      && request.resource.data.createdAt == request.time;
+                      && request.resource.data.customerId == request.auth.uid
+                      && request.resource.data.customerName is string
+                      && request.resource.data.customerName.size() <= 60
+                      && request.resource.data.vendorId is string
+                      && request.resource.data.vendorUid is string
+                      && exists(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId))
+                      && get(/databases/$(database)/documents/vendors/$(request.resource.data.vendorId)).data.ownerUid
+                        == request.resource.data.vendorUid
+                      && request.resource.data.vendorUid != request.auth.uid
+                      && chatId == request.auth.uid + '_' + request.resource.data.vendorId
+                      && request.resource.data.lastMessage is string
+                      && request.resource.data.lastMessage.size() > 0
+                      && request.resource.data.lastMessage.size() <= 2000
+                      && request.resource.data.createdAt == request.time
+                      && request.resource.data.updatedAt == request.time;
 
-        allow update, delete: if false;
+        // Either participant may update the latest-message summary.
+        allow update: if signedIn()
+                      && (
+                        resource.data.customerId == request.auth.uid
+                        || ownsShop(resource.data.vendorId)
+                      )
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                        'lastMessage', 'updatedAt'
+                      ])
+                      && request.resource.data.lastMessage is string
+                      && request.resource.data.lastMessage.size() > 0
+                      && request.resource.data.lastMessage.size() <= 2000
+                      && request.resource.data.updatedAt == request.time;
+
+        allow delete: if false;
+
+        // General Chat messages.
+        match /messages/{messageId} {
+
+          // Read messages only when the existing conversation belongs to the user.
+          function chatParticipant() {
+            let chat = get(
+              /databases/$(database)/documents/chats/$(chatId)
+            ).data;
+
+            return signedIn()
+              && (
+                chat.customerId == request.auth.uid
+                || ownsShop(chat.vendorId)
+              );
+          }
+
+          // Check the conversation after the current batch completes.
+          function chatParticipantAfter() {
+            let chat = getAfter(
+              /databases/$(database)/documents/chats/$(chatId)
+            ).data;
+
+            return signedIn()
+              && (
+                chat.customerId == request.auth.uid
+                || ownsShop(chat.vendorId)
+              )
+              && chat.lastMessage == request.resource.data.text;
+          }
+
+          allow read: if chatParticipant();
+
+          allow create: if chatParticipantAfter()
+                        && request.resource.data.keys().hasOnly([
+                          'senderId', 'text', 'createdAt'
+                        ])
+                        && request.resource.data.senderId == request.auth.uid
+                        && request.resource.data.text is string
+                        && request.resource.data.text.size() > 0
+                        && request.resource.data.text.size() <= 2000
+                        && request.resource.data.createdAt == request.time;
+
+          allow update, delete: if false;
+        }
       }
-    }
+
+   
 
     // ── Order Chat · owner 2410509 ──
     // Each order has its own conversation:
@@ -333,8 +366,8 @@ service cloud.firestore {
 
     // ── Feature · owner 2416443@Dinie ──
    match /reviews/{orderId} {
-  // Any signed-in student can read reviews.
-  allow read: if request.auth != null;
+  // Any one can read reviews.
+  allow get, list: if true;
 
   // Create only: the document id must equal the order id, so one order = one review.
   allow create: if request.auth != null
