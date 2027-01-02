@@ -61,21 +61,23 @@ export function useFavourites() {
   }
 
   // Add if not saved yet, remove if it is.
-  async function toggle(item) {
+  function toggle(item) {
     if (!user) return
     const ref = doc(db, 'users', user.uid, 'favourites', favouriteId(item))
-    if (isFavourite(item)) {
-      await deleteDoc(ref)
-    } else {
-      await setDoc(ref, {
-        vendorId: item.vendorId,
-        itemId: item.id,
-        name: item.name,
-        price: item.price,
-        category: item.category || '',
-        addedAt: serverTimestamp(),
-      })
-    }
+    const saving = isFavourite(item)
+      ? deleteDoc(ref)
+      : setDoc(ref, {
+          vendorId: item.vendorId,
+          itemId: item.id,
+          name: item.name,
+          price: item.price,
+          category: item.category || '',
+          addedAt: serverTimestamp(),
+        })
+
+    // Firestore shows the change at once and sends it when there is internet. Offline, the
+    // promise only finishes later, so don't wait for it or the heart would stay disabled.
+    saving.catch((err) => console.error('Could not save the favourite:', err))
   }
 
   return { favourites, loading, error, canSave: Boolean(user), isFavourite, toggle }

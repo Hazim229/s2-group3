@@ -121,3 +121,6 @@ a.card:hover { border-color: var(--green-light); }
   .header { flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.75rem 1rem; }
   .nav { flex-wrap: wrap; gap: 0.5rem 1rem; }
 }
+
+/* Offline notice · 2419247 */
+.offline-banner { margin: 0; padding: 0.6rem 1.5rem; background: #fff4d6; color: #6b4500; font-size: 0.9rem; text-align: center; }
