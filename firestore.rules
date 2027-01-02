@@ -40,27 +40,40 @@ service cloud.firestore {
     // so get and list are open with no condition. Writes are locked to the owner below.
     // A vendor creates their shop with ownerUid = their own uid, and after that only
     // that owner (or the admin) can change it. ownerUid cannot be changed.
+    // Opening hours and sold out (2410687) must have the right types here too: this rule
+    // already lets the owner write, so a check only in that feature's block has no effect.
     match /vendors/{shopId} {
       allow get, list;
       allow create: if isAdmin()
                     || (isVendor() && request.resource.data.ownerUid == request.auth.uid);
       allow update: if isAdmin()
                     || (isVendor() && resource.data.ownerUid == request.auth.uid
-                        && request.resource.data.ownerUid == resource.data.ownerUid);
+                        && request.resource.data.ownerUid == resource.data.ownerUid
+                        && (!('openingHours' in request.resource.data)
+                            || validOpeningHours(request.resource.data.openingHours)));
       allow delete: if isAdmin();
 
       // 2419247: a menu is readable only while its shop exists, so a deleted shop's
       // leftover menu items are hidden. Only the shop's owner (or the admin) writes.
       match /menu/{itemId} {
         allow read: if exists(/databases/$(database)/documents/vendors/$(shopId));
-        allow write: if isAdmin() || shopOwner(shopId);
+        // Orders read price and available from here, so both must have the right type.
+        allow create, update: if isAdmin()
+                              || (shopOwner(shopId)
+                                  && request.resource.data.available is bool
+                                  && request.resource.data.price is number
+                                  && request.resource.data.price >= 0);
+        allow delete: if isAdmin() || shopOwner(shopId);
       }
     }
 
     // ── Orders · owner 2419247 (Setup lead) ──
     // orders/{orderId}: one per shop per checkout (see src/services/orders.js).
     // The customer creates it as 'placed'. The customer and the shop's owner can read it.
-    // The shop's owner moves the status along; the customer may only cancel while 'placed'.
+    // The shop's owner moves the status one step at a time: placed, preparing, ready, collected.
+    // The owner may also cancel until it is collected; the customer only while 'placed'.
+    // Collected and cancelled are final.
+    // The subtotal must match the shop's real menu prices, so nobody can choose their own total.
     // Promotions integration · 2417219: optional subtotal, discount and promotion (see below).
     match /orders/{orderId} {
       // ── Promotions integration · 2417219 ──
@@ -91,35 +104,58 @@ service cloud.firestore {
           && math.round(d.discount * 100)
              == math.round(math.round(d.subtotal * 100) * d.promotion.discountPercent / 100.0);
       }
-      // Older orders have none of the three fields. Newer orders have all three:
       // total = subtotal - discount, and a discount needs a valid promotion snapshot.
       function validPromotionFields(d) {
-        return !d.keys().hasAny(['subtotal', 'discount', 'promotion'])
-          || (d.keys().hasAll(['subtotal', 'discount', 'promotion'])
-              && validMoney(d.subtotal) && validMoney(d.discount)
-              && d.discount <= d.subtotal
-              && math.round(d.total * 100) == math.round(d.subtotal * 100) - math.round(d.discount * 100)
-              && ((d.promotion == null && d.discount == 0) || validOrderPromotion(d)));
+        return validMoney(d.subtotal) && validMoney(d.discount)
+          && d.discount <= d.subtotal
+          && math.round(d.total * 100) == math.round(d.subtotal * 100) - math.round(d.discount * 100)
+          && ((d.promotion == null && d.discount == 0) || validOrderPromotion(d));
+      }
+
+      // ── Real prices · 2419247 ──
+      // What line i costs in sen, or 0 if there is no line i. A line that is not on this shop's
+      // menu stops the rule, and a line that is sold out, has another price or a bad quantity
+      // counts as a huge negative amount, so the sum can never match.
+      function lineSen(shopId, lines, i) {
+        return i < lines.size() ? realLineSen(shopId, lines[i]) : 0;
+      }
+      function realLineSen(shopId, line) {
+        let item = get(/databases/$(database)/documents/vendors/$(shopId)/menu/$(line.itemId)).data;
+        return (item.available && line.price == item.price && line.qty is int && line.qty > 0)
+          ? math.round(item.price * 100) * line.qty
+          : -900719925474;
+      }
+      // Rules have no loops, and may read at most 10 documents for one order
+      // (the shop, a promotion and 8 items), so an order has at most 8 different items.
+      function validLines(shopId, l, subtotal) {
+        return lineSen(shopId, l, 0) + lineSen(shopId, l, 1) + lineSen(shopId, l, 2)
+             + lineSen(shopId, l, 3) + lineSen(shopId, l, 4) + lineSen(shopId, l, 5)
+             + lineSen(shopId, l, 6) + lineSen(shopId, l, 7)
+             == math.round(subtotal * 100);
       }
 
       function validNewOrder(d) {
-        return d.keys().hasAll(['userId', 'customerName', 'mahallah', 'pickupTime', 'vendorId',
-                                'vendorOwnerUid', 'lines', 'total', 'status', 'createdAt'])
+        // Exactly these 13 fields: no extra ones and none missing.
+        return d.keys().size() == 13
           && d.keys().hasOnly(['userId', 'customerName', 'mahallah', 'pickupTime', 'vendorId',
                                 'vendorOwnerUid', 'lines', 'total', 'status', 'createdAt',
                                 'subtotal', 'discount', 'promotion'])
           && d.userId == request.auth.uid
           && d.customerName is string && d.customerName.size() >= 3 && d.customerName.size() <= 60
           && d.mahallah is string && d.mahallah.size() > 0
-          && d.pickupTime is string && d.pickupTime.matches('^[0-2][0-9]:[0-5][0-9]$')
+          && d.pickupTime is string && d.pickupTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
           && d.vendorId is string
-          && exists(/databases/$(database)/documents/vendors/$(d.vendorId))
           && d.vendorOwnerUid == get(/databases/$(database)/documents/vendors/$(d.vendorId)).data.ownerUid
-          && d.lines is list && d.lines.size() > 0 && d.lines.size() <= 50
-          && d.total is number && d.total >= 0
+          && d.lines is list && d.lines.size() > 0 && d.lines.size() <= 8
           && validMoney(d.total) && validPromotionFields(d)
+          && validLines(d.vendorId, d.lines, d.subtotal)
           && d.status == 'placed'
           && d.createdAt == request.time;
+      }
+      function nextStatus(before, after) {
+        return (before == 'placed' && after in ['preparing', 'cancelled'])
+          || (before == 'preparing' && after in ['ready', 'cancelled'])
+          || (before == 'ready' && after in ['collected', 'cancelled']);
       }
       function onlyStatusChanges() {
         return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
@@ -132,7 +168,7 @@ service cloud.firestore {
                       || isAdmin());
       allow update: if signedIn() && onlyStatusChanges() && (
                        (resource.data.vendorOwnerUid == request.auth.uid
-                         && request.resource.data.status in ['placed', 'preparing', 'ready', 'collected', 'cancelled'])
+                         && nextStatus(resource.data.status, request.resource.data.status))
                     || (resource.data.userId == request.auth.uid
                          && resource.data.status == 'placed'
                          && request.resource.data.status == 'cancelled')
@@ -394,7 +430,8 @@ service cloud.firestore {
 
     // ── Feature · owner 2410687 ──
     // 2410687: Opening hours and sold out (vendors update, students read live).
-    // Data: vendors/{shopId}.openingHours = { open: "08:00", close: "22:00", isClosed: false }
+    // Data: vendors/{shopId}.openingHours = { isOpen: true, openTime: "08:00", closeTime: "22:00" }
+    //       (shops saved before 31 Dec also keep the old open, close and isClosed)
     //       (the shop files' original openHours text is still allowed)
     //       vendors/{shopId}/menu/{itemId}.available (false = sold out)
     // Shops and menus are already public to read (base rules above).
@@ -402,10 +439,11 @@ service cloud.firestore {
     // (Rewritten by 2419247, Setup lead: the first version had an always-true read, an ownerId
     //  field that does not exist, and an /items path; menus live under /menu.)
     function validOpeningHours(h) {
-      return h is map && h.keys().hasOnly(['open', 'close', 'isClosed'])
-        && h.open is string && h.open.matches('^[0-2][0-9]:[0-5][0-9]$')
-        && h.close is string && h.close.matches('^[0-2][0-9]:[0-5][0-9]$')
-        && h.isClosed is bool;
+      return h is map
+        && h.keys().hasOnly(['isOpen', 'openTime', 'closeTime', 'open', 'close', 'isClosed'])
+        && h.isOpen is bool
+        && h.openTime is string && h.openTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && h.closeTime is string && h.closeTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
     }
     match /vendors/{shopId} {
       allow update: if shopOwner(shopId)
