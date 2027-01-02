@@ -19,6 +19,22 @@ import { DEFAULT_HOURS, isShopOpenNow } from '../features/opening/openingService
 
 export const ORDER_STATUSES = ['placed', 'preparing', 'ready', 'collected', 'cancelled']
 
+// firestore.rules checks every item against the real menu, and may read at most 10 documents for
+// one order and 20 for one checkout (each item, each shop and a promotion count as one).
+const MAX_ITEMS_PER_SHOP = 8
+const MAX_READS_PER_CHECKOUT = 20
+
+function checkSize(groups, promo) {
+  const shops = Object.values(groups)
+  if (shops.some((lines) => lines.length > MAX_ITEMS_PER_SHOP)) {
+    throw new Error(`Order not placed. Choose at most ${MAX_ITEMS_PER_SHOP} different items from one shop.`)
+  }
+  const reads = shops.reduce((sum, lines) => sum + lines.length + 1, promo ? 1 : 0)
+  if (reads > MAX_READS_PER_CHECKOUT) {
+    throw new Error('Order not placed. Too many different items at once. Order from fewer shops at a time.')
+  }
+}
+
 // Group cart lines by shop: { [vendorId]: [line, ...] }.
 function groupByShop(cart) {
   const groups = {}
@@ -51,7 +67,8 @@ function checkOpen(shop, pickupTime) {
 }
 
 // The cart can be older than the menu, so read each item again before ordering.
-// Stops the checkout if an item was sold out or taken off the menu since it was added.
+// Stops the checkout if an item was sold out, taken off the menu or got a new price since it
+// was added. The rules check the same, but cannot say which item it was.
 async function checkAvailable(vendorId, lines) {
   const items = await Promise.all(
     lines.map((line) => getDoc(doc(db, 'vendors', vendorId, 'menu', line.item.id))),
@@ -60,6 +77,11 @@ async function checkAvailable(vendorId, lines) {
   if (missing.length > 0) {
     const names = missing.map((line) => line.item.name).join(', ')
     throw new Error(`Order not placed. No longer available: ${names}. Remove it from your cart and try again.`)
+  }
+  const repriced = lines.filter((line, i) => Number(line.item.price) !== items[i].data().price)
+  if (repriced.length > 0) {
+    const names = repriced.map((line) => line.item.name).join(', ')
+    throw new Error(`Order not placed. The price has changed: ${names}. Remove it from your cart and add it again.`)
   }
 }
 
@@ -76,6 +98,7 @@ export async function placeOrders({ cart, details, uid, promo = null }) {
   if (promo && !checked.applies) throw new Error('This promotion cannot be applied to your cart.')
 
   const groups = groupByShop(cart)
+  checkSize(groups, promo)
   const batch = writeBatch(db)
   const ids = []
 
