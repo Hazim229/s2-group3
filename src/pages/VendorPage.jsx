@@ -17,6 +17,13 @@ function VendorPage() {
   const { vendor, menu, loading, error, reload } = useVendor(id)
 
   const [chatError, setChatError] = useState('')
+  // Opening hours · Owner: 2410687: re-check clock every 30s so status and menu buttons stay in sync.
+  const [now, setNow] = useState(() => new Date())
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000)
+    return () => clearInterval(timer)
+  }, [])
 
   function handleChat() {
     if (!user) {
@@ -45,10 +52,10 @@ function VendorPage() {
       </section>
     )
   }
-
+  // Opening hours · Owner: 2410687: derive header hours and live open/closed state from Firestore.
   const hours = vendor.openingHours || DEFAULT_HOURS
   const hoursText = `${hours.openTime} - ${hours.closeTime}`
-  const openNow = isShopOpenNow(hours)
+  const openNow = isShopOpenNow(hours, now)
 
   return (
     <section>
@@ -79,6 +86,7 @@ function VendorPage() {
         {chatError && <p role="alert">{chatError}</p>}
       </div>
 
+      {/* Opening hours · Owner: 2410687: pass live openNow state to disable Add to cart when closed */}
       <MenuList items={menu} isShopOpen={openNow} />
 
       <Ratings vendorId={id} />

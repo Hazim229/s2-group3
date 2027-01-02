@@ -1,6 +1,6 @@
 // Feature: Opening hours
-// Matric: 2410687
-// Author: Aizam
+// Owner: 2410687
+// author: Aizam
 
 import { useEffect, useState } from "react";
 import {
@@ -15,6 +15,7 @@ function OpeningHours({ vendorId, isVendor = false }) {
   const [hours, setHours] = useState(DEFAULT_HOURS);
   const [now, setNow] = useState(() => new Date());
   const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState("");
 
   useEffect(() => {
     if (!vendorId) return;
@@ -36,8 +37,11 @@ function OpeningHours({ vendorId, isVendor = false }) {
     e.preventDefault();
     if (!vendorId) return;
     setSaving(true);
+    setSavedMsg("");
     try {
       await updateOpeningHours(vendorId, hours);
+      setSavedMsg("Hours saved");
+      setTimeout(() => setSavedMsg(""), 3000);
     } finally {
       setSaving(false);
     }
@@ -86,6 +90,12 @@ function OpeningHours({ vendorId, isVendor = false }) {
             </button>
           </div>
 
+          {hours.isOpen && !openNow && (
+            <p className="muted" style={{ marginTop: 0 }}>
+              Outside opening hours ({hours.openTime} - {hours.closeTime}). Change the hours below to open now.
+            </p>
+          )}
+
           <div className="time-row">
             <label>
               Open
@@ -108,6 +118,7 @@ function OpeningHours({ vendorId, isVendor = false }) {
           <button type="submit" disabled={saving}>
             {saving ? "Saving..." : "Save Hours"}
           </button>
+          {savedMsg && <p className="muted" role="status">{savedMsg}</p>}
         </form>
       ) : (
         <p className="opening-text">

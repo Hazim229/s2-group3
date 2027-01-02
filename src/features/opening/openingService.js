@@ -1,5 +1,5 @@
 // Feature: Opening hours and sold out (Firestore service)
-// Matric: 2410687
+// Owner: 2410687
 // Author: Aizam
 
 import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";

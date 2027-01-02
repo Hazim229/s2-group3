@@ -3,6 +3,7 @@
 //Function : Allows vendors to view and manage their shop's orders, including updating order statuses and viewing order details.
 // the dashboard is needed because the order management is not available in the public shop page, and vendors need a private interface to manage their orders.
 // Order Chat integration: 2410509 · Vendor order conversation access
+// Opening hours & Sold out integration: 2410687 · Vendor opening hours and sold-out controls
 
 import { useState } from "react";
 import { Link } from "react-router";

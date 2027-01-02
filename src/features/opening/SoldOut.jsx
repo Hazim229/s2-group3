@@ -1,5 +1,5 @@
 // Feature: Sold out menu items
-// Matric: 2410687
+// Owner: 2410687
 // Author: Aizam
 
 import { useEffect, useState } from "react";
