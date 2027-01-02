@@ -367,7 +367,7 @@ service cloud.firestore {
     // ── Feature · owner 2416443@Dinie ──
    match /reviews/{orderId} {
   // Any one can read reviews.
-  allow get, list: if true;
+  allow get, list;
 
   // Create only: the document id must equal the order id, so one order = one review.
   allow create: if request.auth != null
