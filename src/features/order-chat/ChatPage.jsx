@@ -1,4 +1,3 @@
-
 // Feature: order-chat
 // Owner: 2410509
 
@@ -77,6 +76,7 @@ function ChatPage() {
 
     const unsubscribeChat = onSnapshot(
       chatRef,
+      { includeMetadataChanges: true },
       (chatSnapshot) => {
         if (!active) return
 
@@ -95,7 +95,11 @@ function ChatPage() {
 
         setChatExists(true)
 
-        if (!unsubscribeMessages) {
+        // Wait until the parent chat document is confirmed by Firestore.
+        if (
+          !unsubscribeMessages &&
+          !chatSnapshot.metadata.hasPendingWrites
+        ) {
           const messagesQuery = query(
             collection(db, 'chats', chatId, 'messages'),
             orderBy('createdAt', 'asc'),
