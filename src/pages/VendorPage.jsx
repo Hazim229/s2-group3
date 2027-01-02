@@ -1,6 +1,6 @@
 
 import { Link, useParams, useNavigate } from 'react-router'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useVendor } from '../hooks/useVendor.js'
 import { useAuth } from '../hooks/useAuth.js'
 import MenuList from '../components/MenuList.jsx'
